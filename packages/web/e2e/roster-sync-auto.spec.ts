@@ -64,6 +64,8 @@ async function controlAuth(context: BrowserContext) {
           if (state.identity?.accountId !== cycle.scope.accountId) throw Error('connection_required');
           return work({
             signal,
+            getLanguage: () => Promise.resolve(Response.json({ error: 'not_found' }, { status: 404 })),
+            listBookmarks: () => Promise.resolve(Response.json({ ids: [], nextCursor: null })),
             listCollections: () => Promise.resolve(Response.json({ ids: [], nextCursor: null })),
             listRosters: cursor => fetch('/api/sync/rosters' + (cursor ? '?cursor=' + encodeURIComponent(cursor) : ''), { signal }),
             getRoster: id => fetch('/api/sync/rosters/' + id, { signal }),

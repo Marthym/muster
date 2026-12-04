@@ -102,6 +102,13 @@
       "delete": "Appliquer la suppression du serveur à cet appareil."
     }
   },
+  "bookmarkConflicts": {
+    "title": "Conflits de favoris",
+    "present": "Dans les favoris",
+    "removed": "Retiré",
+    "keepLocal": "Garder sur cet appareil",
+    "error": "Impossible de charger ou d’enregistrer le choix du favori."
+  },
   "rosterSync": {
     "status": {
       "loading": "Chargement de l’état de synchronisation…",

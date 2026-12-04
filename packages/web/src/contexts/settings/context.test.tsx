@@ -3,9 +3,18 @@ import { render, screen, waitFor, act } from '@testing-library/react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { depot } from '@depot/core';
-import { SettingsProvider, useSettingsContext } from './context';
+import { SettingsProvider, useSettingsContext, type SettingsContextType } from './context';
+import { SyncTransferError } from '@/data/sync/types';
 import { DEFAULT_SETTINGS } from '@/constants/settings';
 import i18n from '@/i18n';
+
+const localSettingsUpdate = vi.hoisted(() => ({ notify: (_reason: string) => {} }));
+vi.mock('@/data/personal-session', () => ({
+  subscribeSyncState: (listener: (reason: string) => void) => {
+    localSettingsUpdate.notify = listener;
+    return () => {};
+  }
+}));
 
 const mockOfflineStorage = vi.hoisted(() => ({
   getSettings: vi.fn(),
@@ -161,7 +170,7 @@ describe('SettingsProvider', () => {
     const expectedSettings = { ...DEFAULT_SETTINGS, showForgeWorld: true };
 
     await waitFor(() => {
-      expect(mockOfflineStorage.setSettings).toHaveBeenCalledWith(expectedSettings);
+      expect(mockOfflineStorage.setSettings).toHaveBeenCalledWith(expectedSettings, false);
       expect(screen.getByTestId('settings')).toHaveTextContent(JSON.stringify(expectedSettings));
     });
   });
@@ -323,4 +332,53 @@ describe('SettingsProvider', () => {
     expect(screen.getByTestId('translation')).toHaveTextContent('Favoris');
     expect(document.documentElement.lang).toBe('fr');
   });
+});
+
+it('refreshes only the language after a remote preference is applied', async () => {
+  mockOfflineStorage.getSettings.mockResolvedValue({
+    language: 'en',
+    theme: 'dark',
+    showLegends: true
+  });
+  render(
+    <SettingsProvider>
+      <TestComponent />
+    </SettingsProvider>
+  );
+  await waitFor(() => expect(document.documentElement.lang).toBe('en'));
+  mockOfflineStorage.getSettings.mockResolvedValue({
+    language: 'fr',
+    theme: 'light',
+    showLegends: false
+  });
+  await act(async () => localSettingsUpdate.notify('language-refresh'));
+  await waitFor(() => expect(document.documentElement.lang).toBe('fr'));
+  expect(JSON.parse(screen.getByTestId('settings').textContent!)).toMatchObject({
+    language: 'fr',
+    theme: 'dark',
+    showLegends: true
+  });
+  expect(mockOfflineStorage.setSettings).not.toHaveBeenCalled();
+});
+
+it('leaves the displayed language unchanged when an account transition rejects the save', async () => {
+  mockOfflineStorage.getSettings.mockResolvedValue({ language: 'en' });
+  mockOfflineStorage.setSettings.mockRejectedValue(new SyncTransferError('scope'));
+  let provider: SettingsContextType;
+  const Consumer = () => {
+    provider = useSettingsContext();
+    return <p>{provider.settings.language}</p>;
+  };
+  render(
+    <SettingsProvider>
+      <Consumer />
+    </SettingsProvider>
+  );
+  await screen.findByText('en');
+  await act(async () => {
+    await expect(
+      provider.updateSettings({ ...provider.settings, language: 'fr' })
+    ).rejects.toMatchObject({ code: 'scope' });
+  });
+  expect(screen.getByText('en')).toBeInTheDocument();
 });

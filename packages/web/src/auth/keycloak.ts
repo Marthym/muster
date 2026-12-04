@@ -1,4 +1,8 @@
 import {
+  parseLanguagePreferenceWrite,
+  parseBookmarkId,
+  parseBookmarkWriteRequest,
+  parseBookmarkListPage,
   parseCollectionWriteRequest,
   parseCollectionListPage,
   parseRosterListPage
@@ -6,6 +10,8 @@ import {
 import type {
   SyncTransferAttempt,
   CollectionTransferAttempt,
+  BookmarkTransferAttempt,
+  LanguageTransferAttempt,
   SyncReadAuthorization,
   DisconnectPermit
 } from '@/data/sync/types';
@@ -32,6 +38,11 @@ export type PrivateSyncSession = {
   listCollections(cursor: string | null): Promise<Response>;
   getCollection(id: string): Promise<Response>;
   putCollection(id: string, body: string): Promise<Response>;
+  listBookmarks(cursor: string | null): Promise<Response>;
+  getBookmark(id: string): Promise<Response>;
+  putBookmark(id: string, body: string): Promise<Response>;
+  getLanguage(): Promise<Response>;
+  putLanguage(body: string): Promise<Response>;
 };
 
 export type AuthStatus =
@@ -383,7 +394,12 @@ export const disable = () => stop(false);
 export const disconnect = () => stop(true);
 
 export async function withSyncSession<T>(
-  attempt: SyncTransferAttempt | CollectionTransferAttempt | SyncReadAuthorization,
+  attempt:
+    | SyncTransferAttempt
+    | CollectionTransferAttempt
+    | BookmarkTransferAttempt
+    | LanguageTransferAttempt
+    | SyncReadAuthorization,
   work: (session: PrivateSyncSession) => Promise<T>,
   signal: AbortSignal,
   disconnect?: DisconnectPermit
@@ -471,6 +487,59 @@ export async function withSyncSession<T>(
       return response;
     };
     let used = false;
+    const putDocument = async (
+      kind: 'collection-write' | 'bookmark-write' | 'preference-write',
+      documentId: string,
+      body: string
+    ) => {
+      if (
+        !('kind' in attempt) ||
+        attempt.kind !== kind ||
+        used ||
+        documentId !== attempt.id ||
+        body !== attempt.body
+      )
+        throw new Error('Invalid transfer');
+      const request =
+        kind === 'bookmark-write'
+          ? parseBookmarkWriteRequest(JSON.parse(body))
+          : kind === 'preference-write'
+            ? parseLanguagePreferenceWrite(JSON.parse(body))
+            : parseCollectionWriteRequest(JSON.parse(body));
+      if (kind === 'bookmark-write') parseBookmarkId(documentId);
+      else if (!/^[A-Za-z0-9_-]{1,128}$/.test(documentId)) throw new Error('Invalid transfer');
+      if (
+        ('collection' in request
+          ? request.collection.id
+          : 'bookmark' in request
+            ? request.bookmark.id
+            : request.id) !== attempt.id ||
+        request.operationId !== attempt.operationId
+      )
+        throw new Error('Invalid transfer');
+      used = true;
+      await persistent();
+      const credential = sdk?.token;
+      if (!credential) throw new Error('connection_required');
+      check();
+      const resource =
+        kind === 'bookmark-write'
+          ? 'bookmarks'
+          : kind === 'preference-write'
+            ? 'preferences'
+            : 'collections';
+      const response = await fetch(`/api/sync/${resource}/${documentId}`, {
+        method: 'PUT',
+        body,
+        cache: 'no-store',
+        credentials: 'omit',
+        redirect: 'error',
+        signal: combined,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credential}` }
+      });
+      check();
+      return response;
+    };
     const value = await work({
       signal: combined,
       listRosters: async (cursor) => {
@@ -493,6 +562,14 @@ export async function withSyncSession<T>(
         parseCollectionListPage({ ids: [collectionId], nextCursor: null });
         return read(`/api/sync/collections/${collectionId}`);
       },
+      listBookmarks: async (cursor) => {
+        parseBookmarkListPage({ ids: [], nextCursor: cursor });
+        return read(
+          '/api/sync/bookmarks' + (cursor === null ? '' : '?' + new URLSearchParams({ cursor }))
+        );
+      },
+      getBookmark: async (id) => read(`/api/sync/bookmarks/${parseBookmarkId(id)}`),
+      getLanguage: () => read('/api/sync/preferences/language'),
       requireConnection: () => {
         check();
         fail(id, 'identity');
@@ -525,39 +602,9 @@ export async function withSyncSession<T>(
         check();
         return response;
       },
-      putCollection: async (collectionId, body) => {
-        if (
-          !('kind' in attempt) ||
-          attempt.kind !== 'collection-write' ||
-          used ||
-          collectionId !== attempt.id ||
-          body !== attempt.body ||
-          !/^[A-Za-z0-9_-]{1,128}$/.test(collectionId)
-        )
-          throw new Error('Invalid transfer');
-        const request = parseCollectionWriteRequest(JSON.parse(body));
-        if (
-          ('collection' in request ? request.collection.id : request.id) !== attempt.id ||
-          request.operationId !== attempt.operationId
-        )
-          throw new Error('Invalid transfer');
-        used = true;
-        await persistent();
-        const credential = sdk?.token;
-        if (!credential) throw new Error('connection_required');
-        check();
-        const response = await fetch(`/api/sync/collections/${collectionId}`, {
-          method: 'PUT',
-          body,
-          cache: 'no-store',
-          credentials: 'omit',
-          redirect: 'error',
-          signal: combined,
-          headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${credential}` }
-        });
-        check();
-        return response;
-      }
+      putCollection: (id, body) => putDocument('collection-write', id, body),
+      putBookmark: (id, body) => putDocument('bookmark-write', id, body),
+      putLanguage: (body) => putDocument('preference-write', 'language', body)
     });
     await persistent();
     return value;

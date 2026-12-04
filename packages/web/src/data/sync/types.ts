@@ -128,3 +128,31 @@ export type RosterConflictChoice =
 export type RosterConflictResolution =
   | { kind: 'resolved'; copyId: string | null; queued: boolean }
   | { kind: 'stale' | 'clarification_required' | 'anomaly' };
+
+export type BookmarkInventory = InitialInventoryProgress & { processed?: string[] };
+export type BookmarkTransferAttempt = SyncTransferAttempt & { kind: 'bookmark-write' };
+export type BookmarkTransferRecord = {
+  id: string;
+  revision: string | null;
+  updatedAt: string | null;
+  queued?: import('@depot/core').BookmarkSyncChange;
+  pending?: SyncTransferRecord['pending'];
+  conflict?: import('@depot/core').BookmarkRemoteState;
+  refused?: true;
+};
+export type BookmarkConflict = {
+  id: string;
+  local: depot.Bookmark | null;
+  updatedAt: string | null;
+  remote: import('@depot/core').BookmarkRemoteState;
+};
+
+export type LanguageTransferAttempt = SyncTransferAttempt & { kind: 'preference-write' };
+export type LanguageSyncRecord = {
+  revision?: string | null;
+  pending?: import('@depot/core').LanguagePreferenceWrite;
+  queued?: Pick<
+    import('@depot/core').LanguagePreferenceWrite,
+    'language' | 'updatedAt' | 'operationId'
+  >;
+};

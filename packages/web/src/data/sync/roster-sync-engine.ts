@@ -168,7 +168,9 @@ export function startRosterSync(): () => void {
       collectionQueued,
       collectionConflicts,
       phase,
-      initialWork
+      initialWork,
+      bookmarkWork,
+      languageWork
     ] = await Promise.all([
       offlineStorage.getSyncAvailability(scope, Date.now(), undefined, false),
       offlineStorage.getRosterSyncProgress(scope),
@@ -178,7 +180,9 @@ export function startRosterSync(): () => void {
       offlineStorage.listQueuedCollectionIds(scope, new AbortController().signal),
       offlineStorage.getCollectionConflicts(scope),
       offlineStorage.getReconciliationPhase(scope),
-      offlineStorage.getInitialWork(scope)
+      offlineStorage.getInitialWork(scope),
+      offlineStorage.getBookmarkSyncWork(scope),
+      offlineStorage.getLanguageSyncWork(scope)
     ]);
     if (!isCurrent()) return;
     const generationChanged = transferGeneration !== available.transferGeneration;
@@ -217,11 +221,17 @@ export function startRosterSync(): () => void {
               : failed || (reconciled && progress.lastCycle === 'error') || !navigator.locks
                 ? 'error'
                 : initialWork.conflicts ||
-                    (reconciled && (conflicts.length || collectionConflicts.length))
+                    (reconciled &&
+                      (conflicts.length || collectionConflicts.length || bookmarkWork.conflicts))
                   ? 'conflict'
                   : !reconciled ||
                       queued.length ||
                       collectionQueued.length ||
+                      bookmarkWork.waiting ||
+                      !languageWork.initialized ||
+                      languageWork.waiting ||
+                      !bookmarkWork.inventory.done ||
+                      bookmarkWork.inventory.cursor !== null ||
                       progress.cursor !== null ||
                       collectionProgress.cursor !== null
                     ? 'waiting'

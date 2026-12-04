@@ -1,4 +1,9 @@
-import type { StoredRoster, StoredCollection, StoredCollectionUnit } from '../types/depot.js';
+import type {
+  Bookmark,
+  StoredRoster,
+  StoredCollection,
+  StoredCollectionUnit
+} from '../types/depot.js';
 import type {
   RosterBackupRequest,
   RosterBackupDocument,
@@ -9,7 +14,12 @@ import type {
   CollectionBackupDocument,
   CollectionWriteRequest,
   CollectionRemoteState,
-  SyncStoredCollection
+  SyncStoredCollection,
+  BookmarkListPage,
+  BookmarkRemoteState,
+  BookmarkWriteRequest,
+  LanguagePreferenceState,
+  LanguagePreferenceWrite
 } from '../types/sync.js';
 import { getRosterDetachments } from './roster.js';
 
@@ -233,7 +243,7 @@ export function parseRosterBackupDocument(value: unknown): RosterBackupDocument 
   };
 }
 
-function deletion<Kind extends 'roster' | 'collection'>(
+function deletion<Kind extends 'roster' | 'collection' | 'bookmark'>(
   value: unknown,
   keys: string[],
   kind: Kind
@@ -253,7 +263,7 @@ function deletion<Kind extends 'roster' | 'collection'>(
     schemaVersion: 1 as const,
     kind,
     edition: 'wh40k11ed' as const,
-    id: id(v.id),
+    id: kind === 'bookmark' ? parseBookmarkId(v.id) : id(v.id),
     deleted: true as const,
     updatedAt: v.updatedAt === null ? null : date(v.updatedAt)
   };
@@ -292,8 +302,12 @@ export function parseRosterRemoteState(value: unknown): RosterRemoteState {
 export function parseCollectionListPage(
   value: unknown
 ): import('../types/sync.js').CollectionListPage {
+  return parseVersionedListPage(value, id);
+}
+
+function parseVersionedListPage(value: unknown, parseId: (value: unknown) => string) {
   const v = object(value, ['ids', 'nextCursor', 'etags']);
-  const ids = list(v.ids, 20, id);
+  const ids = list(v.ids, 20, parseId);
   if (new Set(ids).size !== ids.length) invalid();
   const next = v.nextCursor;
   if (
@@ -463,4 +477,143 @@ export function classifyRosterReception(input: {
   if (input.baseRevision === null) return input.localExists || input.dirty ? 'unbased' : 'apply';
   if (input.baseRevision === input.remoteRevision) return 'unchanged';
   return input.dirty ? 'conflict' : 'apply';
+}
+
+const bookmarkSlugPattern = '[a-z0-9]+(?:-[a-z0-9]+)*';
+const bookmarkIdPattern = new RegExp(
+  `^(?:faction:${bookmarkSlugPattern}|(?:datasheet|detachment):${bookmarkSlugPattern}:${bookmarkSlugPattern})$`
+);
+
+export function parseBookmarkId(value: unknown): string {
+  const result = text(value, 512);
+  if (!bookmarkIdPattern.test(result)) invalid();
+  return result;
+}
+
+function parseBookmark(value: unknown): Bookmark {
+  const v = object(value, [
+    'id',
+    'kind',
+    'factionSlug',
+    'datasheetSlug',
+    'detachmentSlug',
+    'name',
+    'factionName',
+    'createdAt'
+  ]);
+  const bookmark = {
+    id: parseBookmarkId(v.id),
+    factionSlug: text(v.factionSlug),
+    name: text(v.name),
+    createdAt: date(v.createdAt)
+  };
+  if (v.kind === 'faction') {
+    if (
+      v.datasheetSlug !== undefined ||
+      v.detachmentSlug !== undefined ||
+      v.factionName !== undefined ||
+      bookmark.id !== `faction:${bookmark.factionSlug}`
+    )
+      invalid();
+    return { ...bookmark, kind: 'faction' };
+  }
+
+  const item = {
+    ...bookmark,
+    ...(v.factionName === undefined ? {} : { factionName: text(v.factionName) })
+  };
+  if (v.kind === 'datasheet' && v.detachmentSlug === undefined) {
+    const datasheetSlug = text(v.datasheetSlug);
+    if (item.id !== `datasheet:${item.factionSlug}:${datasheetSlug}`) invalid();
+    const [, faction, ref] = item.id.split(':');
+    if (faction !== item.factionSlug || ref !== datasheetSlug) invalid();
+    return { ...item, kind: 'datasheet', datasheetSlug };
+  }
+  if (v.kind === 'detachment' && v.datasheetSlug === undefined) {
+    const detachmentSlug = text(v.detachmentSlug);
+    if (item.id !== `detachment:${item.factionSlug}:${detachmentSlug}`) invalid();
+    const [, faction, ref] = item.id.split(':');
+    if (faction !== item.factionSlug || ref !== detachmentSlug) invalid();
+    return { ...item, kind: 'detachment', detachmentSlug };
+  }
+  return invalid();
+}
+
+function bookmarkEnvelope(value: unknown, keys: string[]) {
+  if (value && typeof value === 'object' && 'deleted' in value)
+    return deletion(value, keys, 'bookmark');
+  const v = object(value, ['schemaVersion', 'kind', 'edition', 'bookmark', 'updatedAt', ...keys]);
+  if (v.schemaVersion !== 1 || v.kind !== 'bookmark' || v.edition !== 'wh40k11ed') invalid();
+  return {
+    schemaVersion: 1 as const,
+    kind: 'bookmark' as const,
+    edition: 'wh40k11ed' as const,
+    bookmark: parseBookmark(v.bookmark),
+    updatedAt: v.updatedAt === null ? null : date(v.updatedAt)
+  };
+}
+
+export function parseBookmarkWriteRequest(value: unknown): BookmarkWriteRequest {
+  const envelope = bookmarkEnvelope(value, ['operationId', 'expectedRevision']);
+  const v = value as Record<string, unknown>;
+  return {
+    ...envelope,
+    operationId: uuid(v.operationId),
+    expectedRevision: v.expectedRevision === null ? null : uuid(v.expectedRevision)
+  };
+}
+
+export function parseBookmarkRemoteState(value: unknown): BookmarkRemoteState {
+  const envelope = bookmarkEnvelope(value, ['revision']);
+  return { ...envelope, revision: uuid((value as Record<string, unknown>).revision) };
+}
+
+export function parseBookmarkListPage(value: unknown): BookmarkListPage {
+  return parseVersionedListPage(value, parseBookmarkId);
+}
+
+function languagePreference(value: unknown, keys: string[]) {
+  const v = object(value, [
+    'schemaVersion',
+    'kind',
+    'edition',
+    'id',
+    'language',
+    'updatedAt',
+    ...keys
+  ]);
+  if (
+    v.schemaVersion !== 1 ||
+    v.kind !== 'preference' ||
+    v.edition !== 'wh40k11ed' ||
+    v.id !== 'language'
+  )
+    invalid();
+  const language = v.language;
+  if (language !== 'auto' && language !== 'fr' && language !== 'en') return invalid();
+  return {
+    schemaVersion: 1 as const,
+    kind: 'preference' as const,
+    edition: 'wh40k11ed' as const,
+    id: 'language' as const,
+    language,
+    updatedAt: v.updatedAt === null ? null : date(v.updatedAt)
+  } as const;
+}
+
+export function parseLanguagePreferenceWrite(value: unknown): LanguagePreferenceWrite {
+  const preference = languagePreference(value, ['operationId', 'expectedRevision']);
+  const v = value as Record<string, unknown>;
+  return {
+    ...preference,
+    operationId: uuid(v.operationId),
+    expectedRevision: v.expectedRevision === null ? null : uuid(v.expectedRevision)
+  };
+}
+
+export function parseLanguagePreferenceState(value: unknown): LanguagePreferenceState {
+  return {
+    ...languagePreference(value, ['revision']),
+    revision: uuid((value as Record<string, unknown>).revision)
+  };
 }

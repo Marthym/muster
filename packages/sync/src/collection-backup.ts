@@ -1,5 +1,18 @@
-import type { SyncIdentity, CollectionWriteRequest } from '@depot/core';
-import { parseCollectionWriteRequest, parseCollectionRemoteState } from '@depot/core/utils/sync';
+import type {
+  SyncIdentity,
+  CollectionWriteRequest,
+  BookmarkWriteRequest,
+  LanguagePreferenceWrite
+} from '@depot/core';
+import {
+  parseBookmarkId,
+  parseLanguagePreferenceWrite,
+  parseLanguagePreferenceState,
+  parseBookmarkWriteRequest,
+  parseBookmarkRemoteState,
+  parseCollectionWriteRequest,
+  parseCollectionRemoteState
+} from '@depot/core/utils/sync';
 import type { S3Store } from './s3.js';
 
 import { reply } from './roster-backup.js';
@@ -7,10 +20,29 @@ export async function handleCollectionBackup(
   request: Request,
   identity: SyncIdentity,
   id: string,
-  store: S3Store
+  store: S3Store,
+  kind: 'collection' | 'bookmark' | 'preference' = 'collection'
 ): Promise<Response> {
   const error = (error: string, status: number) => reply({ error }, status);
-  if (!/^[A-Za-z0-9_-]{1,128}$/.test(id)) return error('invalid_request', 400);
+  try {
+    if (kind === 'bookmark') parseBookmarkId(id);
+    else if (kind === 'preference' ? id !== 'language' : !/^[A-Za-z0-9_-]{1,128}$/.test(id))
+      throw Error();
+  } catch {
+    return error('invalid_request', 400);
+  }
+  const parseWrite =
+    kind === 'bookmark'
+      ? parseBookmarkWriteRequest
+      : kind === 'preference'
+        ? parseLanguagePreferenceWrite
+        : parseCollectionWriteRequest;
+  const parseState =
+    kind === 'bookmark'
+      ? parseBookmarkRemoteState
+      : kind === 'preference'
+        ? parseLanguagePreferenceState
+        : parseCollectionRemoteState;
   if (
     !/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(
       request.headers.get('content-type') ?? ''
@@ -22,7 +54,7 @@ export async function handleCollectionBackup(
     await request.body?.cancel();
     return error('too_large', 413);
   }
-  let input: CollectionWriteRequest;
+  let input: CollectionWriteRequest | BookmarkWriteRequest | LanguagePreferenceWrite;
   const reader = request.body?.getReader();
   if (!reader) return error('invalid_request', 400);
   try {
@@ -39,8 +71,14 @@ export async function handleCollectionBackup(
       }
       body += decoder.decode(chunk.value, { stream: true });
     }
-    input = parseCollectionWriteRequest(JSON.parse(body + decoder.decode()));
-    if (('collection' in input ? input.collection.id : input.id) !== id)
+    input = parseWrite(JSON.parse(body + decoder.decode()));
+    if (
+      ('collection' in input
+        ? input.collection.id
+        : 'bookmark' in input
+          ? input.bookmark.id
+          : input.id) !== id
+    )
       return error('invalid_request', 400);
   } catch {
     return error('invalid_request', 400);
@@ -48,20 +86,20 @@ export async function handleCollectionBackup(
     reader.releaseLock();
   }
   try {
-    const key = `accounts/${identity.accountId}/collections/${id}.json`;
+    const key = `accounts/${identity.accountId}/${kind}s/${id}.json`;
     const object = await store.get(key, request.signal);
-    const current = object ? parseCollectionRemoteState(JSON.parse(object.body)) : null;
-    if (current && ('collection' in current ? current.collection.id : current.id) !== id)
+    const current = object ? parseState(JSON.parse(object.body)) : null;
+    if (
+      current &&
+      ('collection' in current
+        ? current.collection.id
+        : 'bookmark' in current
+          ? current.bookmark.id
+          : current.id) !== id
+    )
       return error('unavailable', 503);
-    const document = parseCollectionRemoteState({
-      schemaVersion: 1,
-      kind: 'collection',
-      edition: 'wh40k11ed',
-      revision: input.operationId,
-      ...('collection' in input
-        ? { collection: input.collection }
-        : { id: input.id, deleted: true, updatedAt: input.updatedAt })
-    });
+    const { expectedRevision, operationId, ...body } = input;
+    const document = parseState({ ...body, revision: operationId });
     const ack = () =>
       reply({ id, operationId: input.operationId, revision: input.operationId }, 200);
     if (current?.revision === input.operationId)

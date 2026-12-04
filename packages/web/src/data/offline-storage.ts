@@ -1,6 +1,10 @@
 import { notifySyncState, isDisconnectPermitValid } from './personal-session';
 import { classifyInitialDocument, sameInitialValue } from './sync/initial-document';
 import {
+  parseLanguagePreferenceState,
+  parseLanguagePreferenceWrite,
+  parseBookmarkRemoteState,
+  parseBookmarkWriteRequest,
   parseCollectionBackupDocument,
   parseCollectionRemoteState,
   parseCollectionWriteRequest,
@@ -33,6 +37,12 @@ import {
   type CollectionTransferSettlement,
   type SyncAvailability,
   type SyncTransferAttempt,
+  type LanguageTransferAttempt,
+  type LanguageSyncRecord,
+  type BookmarkTransferAttempt,
+  type BookmarkInventory,
+  type BookmarkTransferRecord,
+  type BookmarkConflict,
   type ReconciliationPhase,
   type ReconciliationDocumentKey,
   type InitialInventoryProgress,
@@ -43,6 +53,9 @@ import {
 } from './sync/types';
 import type {
   depot,
+  LanguagePreferenceState,
+  BookmarkRemoteState,
+  BookmarkSyncChange,
   SyncStoredRoster,
   RosterBackupDocument,
   RosterRemoteState,
@@ -162,6 +175,57 @@ const req = <T>(r: IDBRequest<T>): Promise<T> =>
     r.onsuccess = () => res(r.result);
     r.onerror = () => rej(r.error);
   });
+
+const languageKey = (scope: PersonalScope) => [
+  'language-preference',
+  scope.accountId!,
+  scope.generation
+];
+const bookmarkPrefix = (scope: PersonalScope) => [
+  'bookmark-transfer',
+  scope.accountId!,
+  scope.generation
+];
+const bookmarkRecordKey = (scope: PersonalScope, id: string) => [...bookmarkPrefix(scope), id];
+const bookmarkInventoryKey = (scope: PersonalScope) => [
+  'bookmark-inventory',
+  scope.accountId!,
+  scope.generation
+];
+const bookmarkChangeId = (change: BookmarkSyncChange) =>
+  'bookmark' in change ? change.bookmark.id : change.id;
+
+async function readBookmarks(user: IDBObjectStore): Promise<depot.Bookmark[]> {
+  const stored = await req(user.get(KEYS.BOOKMARKS));
+  if (stored === undefined || Array.isArray(stored)) return stored ?? [];
+  throw new SyncTransferError('storage');
+}
+
+function putRemoteBookmark(
+  user: IDBObjectStore,
+  bookmarks: depot.Bookmark[],
+  remote: BookmarkRemoteState
+) {
+  const id = bookmarkChangeId(remote);
+  const rest = bookmarks.filter((bookmark) => bookmark.id !== id);
+  user.put('bookmark' in remote ? [remote.bookmark, ...rest] : rest, KEYS.BOOKMARKS);
+}
+
+function verifyBookmarkAttempt(
+  record: BookmarkTransferRecord | undefined,
+  attempt: BookmarkTransferAttempt,
+  cycle: SyncCycleAuthorization
+): asserts record is BookmarkTransferRecord {
+  if (
+    !record?.pending ||
+    record.pending.operationId !== attempt.operationId ||
+    record.pending.body !== attempt.body ||
+    attempt.id !== record.id ||
+    !samePersonalScope(attempt.scope, cycle.scope) ||
+    attempt.transferGeneration !== cycle.transferGeneration
+  )
+    throw new SyncTransferError('scope');
+}
 
 const normalizeRoster = (roster: depot.Roster): depot.Roster => {
   const factionSlug = roster.factionSlug ?? roster.faction?.slug ?? roster.factionId;
@@ -454,6 +518,9 @@ class OfflineStorage {
             sync.delete(prefixRange(initialDocumentPrefix(state)));
             sync.delete(rosterProgressKey(state));
             sync.delete(rosterProgressKey(state, 'collection'));
+            sync.delete(bookmarkInventoryKey(state));
+            sync.delete(languageKey(state));
+            sync.delete(prefixRange(bookmarkPrefix(state)));
           }
           if (state.accountId && state.accountId !== accountId)
             tx.objectStore(STORES.ROSTER_SYNC).delete(
@@ -496,17 +563,6 @@ class OfflineStorage {
     return this.personalTransaction([], (tx, state) => {
       if (state.transitionId === transitionId)
         tx.objectStore(STORES.PERSONAL_STATE).put({ ...state, transitionId: null }, 'current');
-    });
-  }
-
-  private writePersonal<T>(
-    store: string,
-    expected: PersonalScope,
-    work: (store: IDBObjectStore, done: (value: T) => void) => void
-  ): Promise<T> {
-    return this.personalTransaction([store], (tx, state, done) => {
-      if (!samePersonalScope(state, expected)) throw new Error('Obsolete personal scope');
-      work(tx.objectStore(store), done);
     });
   }
 
@@ -949,7 +1005,11 @@ class OfflineStorage {
       if (entries.some(({ done }) => !done)) return false;
       for (const kind of ['roster', 'collection'] as const)
         await this.patchRosterProgress(
-          tx, cycle, cycle.transferGeneration, { lastCycle: 'incomplete' }, kind
+          tx,
+          cycle,
+          cycle.transferGeneration,
+          { lastCycle: 'incomplete' },
+          kind
         );
       store.put({ phase: 'complete' }, reconciliationKey(cycle.scope));
       store.delete(prefixRange(initialDocumentPrefix(cycle.scope)));
@@ -2317,19 +2377,140 @@ class OfflineStorage {
     }
   }
 
-  async setSettings(settings: depot.Settings): Promise<void> {
-    const store = await this.store(STORES.SETTINGS, 'readwrite');
-    const current = (await req(store.get(KEYS.SETTINGS))) as depot.Settings | undefined;
-    await req(
-      store.put(
-        mergeSettingsWithDefaults({
+  async setSettings(settings: depot.Settings, languageChanged?: boolean): Promise<void> {
+    const result = await this.personalTransaction<{ scope: PersonalScope; changed: boolean }>(
+      [STORES.SETTINGS, STORES.SYNC_CONTROL],
+      async (tx, state, done) => {
+        if (state.transitionId) throw new SyncTransferError('scope');
+        const store = tx.objectStore(STORES.SETTINGS);
+        const current: depot.Settings | undefined = await req(store.get(KEYS.SETTINGS));
+        const language =
+          languageChanged === false ? current?.language : (settings.language ?? current?.language);
+        const save = mergeSettingsWithDefaults({
           ...settings,
+          language: language ?? 'auto',
           syncEnabled: current?.syncEnabled ?? false,
           syncProvider: current?.syncProvider ?? 'keycloak'
-        }),
-        KEYS.SETTINGS
-      )
+        });
+        store.put(save, KEYS.SETTINGS);
+        const changed = save.language !== (current?.language ?? 'auto');
+        if (state.accountId && changed) {
+          const sync = tx.objectStore(STORES.SYNC_CONTROL);
+          const key = languageKey(state);
+          const work: LanguageSyncRecord = (await req(sync.get(key))) ?? {};
+          work.queued = {
+            language: save.language,
+            updatedAt: new Date().toISOString(),
+            operationId: crypto.randomUUID()
+          };
+          sync.put(work, key);
+        }
+        done({ scope: state, changed });
+      }
     );
+    if (result.changed) {
+      notifySyncState('language-refresh', result.scope);
+      if (result.scope.accountId) notifySyncState('local-work', result.scope);
+    }
+  }
+
+  getLanguageSyncWork(scope: PersonalScope, permit?: DisconnectPermit) {
+    return this.syncTransaction(
+      scope,
+      async (tx) => {
+        const record: LanguageSyncRecord =
+          (await req(tx.objectStore(STORES.SYNC_CONTROL).get(languageKey(scope)))) ?? {};
+        return {
+          initialized: record.revision !== undefined,
+          waiting: !!(record.pending || record.queued)
+        };
+      },
+      permit?.signal,
+      [],
+      permit,
+      false
+    );
+  }
+
+  async reconcileLanguage(
+    cycle: SyncCycleAuthorization,
+    remote: LanguagePreferenceState | null,
+    signal: AbortSignal,
+    prepare = true
+  ): Promise<LanguageTransferAttempt | null> {
+    if (remote) remote = parseLanguagePreferenceState(remote);
+    const permit = this.checkRosterSyncCycle(cycle, cycle.scope);
+    const result = await this.syncTransaction(
+      cycle.scope,
+      async (tx, generation) => {
+        this.checkRosterSyncCycle(cycle, cycle.scope, generation);
+        const sync = tx.objectStore(STORES.SYNC_CONTROL);
+        const settingsStore = tx.objectStore(STORES.SETTINGS);
+        const key = languageKey(cycle.scope);
+        const settings: depot.Settings | undefined = await req(settingsStore.get(KEYS.SETTINGS));
+        const record: LanguageSyncRecord = (await req(sync.get(key))) ?? {};
+        let changed = false;
+        if (!remote && record.revision) throw new SyncTransferError('stale_base');
+
+        if (remote && remote.revision !== record.revision) {
+          if (record.pending?.operationId === remote.revision) {
+            if (
+              record.pending.language !== remote.language ||
+              record.pending.updatedAt !== remote.updatedAt
+            )
+              throw new SyncTransferError('stale_base');
+          } else delete record.queued;
+          delete record.pending;
+          if (!record.queued && remote.language !== settings?.language) {
+            settingsStore.put({ ...settings, language: remote.language }, KEYS.SETTINGS);
+            changed = true;
+          }
+        }
+        if (
+          !remote &&
+          record.revision === undefined &&
+          !record.queued &&
+          (settings?.language === 'fr' || settings?.language === 'en')
+        ) {
+          record.queued = {
+            language: settings.language,
+            updatedAt: null,
+            operationId: crypto.randomUUID()
+          };
+        }
+
+        record.revision = remote?.revision ?? null;
+        if (prepare && !record.pending && record.queued) {
+          record.pending = parseLanguagePreferenceWrite({
+            schemaVersion: 1,
+            kind: 'preference',
+            edition: 'wh40k11ed',
+            id: 'language',
+            expectedRevision: record.revision,
+            ...record.queued
+          });
+          delete record.queued;
+        }
+        sync.put(record, key);
+        const attempt: LanguageTransferAttempt | null =
+          prepare && record.pending
+            ? {
+                scope: cycle.scope,
+                transferGeneration: cycle.transferGeneration,
+                kind: 'preference-write',
+                id: 'language',
+                operationId: record.pending.operationId,
+                body: JSON.stringify(record.pending)
+              }
+            : null;
+        return { attempt, changed };
+      },
+      AbortSignal.any([signal, cycle.signal]),
+      [],
+      permit
+    );
+    if (result.changed) notifySyncState('language-refresh', cycle.scope);
+    return result.attempt;
   }
 
   async setSyncEnabled(enabled: boolean, provider?: depot.Settings['syncProvider']): Promise<void> {
@@ -2376,12 +2557,9 @@ class OfflineStorage {
     await req(store.put(version, KEYS.DATA_VERSION));
   }
 
-  // Bookmark Operations (USER_DATA key-value)
   async getBookmarks(): Promise<depot.Bookmark[]> {
     try {
-      const store = await this.store(STORES.USER_DATA);
-      const stored = (await req(store.get(KEYS.BOOKMARKS))) as depot.Bookmark[] | undefined;
-      return Array.isArray(stored) ? stored : [];
+      return await readBookmarks(await this.store(STORES.USER_DATA));
     } catch (error) {
       console.error('Failed to get bookmarks from IndexedDB:', error);
       return [];
@@ -2389,25 +2567,343 @@ class OfflineStorage {
   }
 
   async setBookmarks(bookmarks: depot.Bookmark[], expected: PersonalScope): Promise<void> {
-    return this.writePersonal(STORES.USER_DATA, expected, (store) => {
-      store.put(bookmarks, KEYS.BOOKMARKS);
+    await this.writeBookmarks(expected, () => bookmarks);
+  }
+
+  async toggleBookmark(bookmark: depot.Bookmark, expected: PersonalScope): Promise<boolean> {
+    const bookmarks = await this.writeBookmarks(expected, (existing) =>
+      existing.some((entry) => entry.id === bookmark.id)
+        ? existing.filter((entry) => entry.id !== bookmark.id)
+        : [bookmark, ...existing]
+    );
+    return bookmarks.some((entry) => entry.id === bookmark.id);
+  }
+
+  private async writeBookmarks(
+    expected: PersonalScope,
+    update: (existing: depot.Bookmark[]) => depot.Bookmark[]
+  ): Promise<depot.Bookmark[]> {
+    const next = await this.personalTransaction<depot.Bookmark[]>(
+      [STORES.USER_DATA, STORES.SYNC_CONTROL],
+      async (tx, state, done) => {
+        if (!samePersonalScope(state, expected)) throw new Error('Obsolete personal scope');
+        const user = tx.objectStore(STORES.USER_DATA);
+        const existing = await readBookmarks(user);
+        const bookmarks = update(existing);
+        if (state.accountId) {
+          const sync = tx.objectStore(STORES.SYNC_CONTROL);
+          const updatedAt = new Date().toISOString();
+          const before = new Set(existing.map(({ id }) => id));
+          const after = new Set(bookmarks.map(({ id }) => id));
+          const changes: BookmarkSyncChange[] = [
+            ...bookmarks
+              .filter(({ id }) => !before.has(id))
+              .map((bookmark) => ({ bookmark, updatedAt })),
+            ...existing
+              .filter(({ id }) => !after.has(id))
+              .map(({ id }) => ({ id, deleted: true as const, updatedAt }))
+          ];
+          for (const change of changes) {
+            const id = bookmarkChangeId(change);
+            const key = bookmarkRecordKey(state, id);
+            const record = (await req(sync.get(key))) ?? { id, revision: null };
+            delete record.refused;
+            sync.put({ ...record, queued: change, updatedAt }, key);
+          }
+        }
+        user.put(bookmarks, KEYS.BOOKMARKS);
+        done(bookmarks);
+      }
+    );
+    notifySyncState('bookmark-refresh', expected);
+    if (expected.accountId) notifySyncState('local-work', expected);
+    return next;
+  }
+
+  private bookmarkCycle<T>(
+    cycle: SyncCycleAuthorization,
+    signal: AbortSignal,
+    work: (sync: IDBObjectStore, user: IDBObjectStore) => Promise<T>
+  ): Promise<T> {
+    const disconnect = this.checkRosterSyncCycle(cycle, cycle.scope);
+    return this.syncTransaction(
+      cycle.scope,
+      (tx, generation) => {
+        this.checkRosterSyncCycle(cycle, cycle.scope, generation);
+        return work(tx.objectStore(STORES.SYNC_CONTROL), tx.objectStore(STORES.USER_DATA));
+      },
+      AbortSignal.any([signal, cycle.signal]),
+      [STORES.USER_DATA],
+      disconnect
+    );
+  }
+
+  async getBookmarkSyncWork(scope: PersonalScope, permit?: DisconnectPermit) {
+    return this.syncTransaction(
+      scope,
+      async (tx) => {
+        const sync = tx.objectStore(STORES.SYNC_CONTROL);
+        const inventory: BookmarkInventory =
+          (await req(sync.get(bookmarkInventoryKey(scope)))) ?? initialInventoryProgress;
+        const records: BookmarkTransferRecord[] = await req(
+          sync.getAll(prefixRange(bookmarkPrefix(scope)))
+        );
+        const waiting = records.filter(
+          (record) => record.pending || record.queued || record.conflict
+        );
+        return {
+          inventory,
+          waiting: waiting.length,
+          conflicts: waiting.filter(({ conflict }) => conflict).length,
+          executable: inventory.done
+            ? waiting.filter((record) => !record.conflict && !record.refused).map(({ id }) => id)
+            : []
+        };
+      },
+      permit?.signal,
+      [],
+      permit,
+      false
+    );
+  }
+
+  async checkpointBookmarkInventory(
+    cycle: SyncCycleAuthorization,
+    inventory: BookmarkInventory,
+    signal: AbortSignal
+  ): Promise<void> {
+    await this.bookmarkCycle(cycle, signal, async (sync) => {
+      sync.put(inventory, bookmarkInventoryKey(cycle.scope));
     });
   }
 
-  /** Returns true when the bookmark is present after the toggle. */
-  async toggleBookmark(bookmark: depot.Bookmark, expected: PersonalScope): Promise<boolean> {
-    return this.writePersonal(STORES.USER_DATA, expected, (store, done) => {
-      const read = store.get(KEYS.BOOKMARKS);
-      read.onsuccess = () => {
-        const existing: depot.Bookmark[] = read.result ?? [];
-        const present = existing.some((entry) => entry.id === bookmark.id);
-        store.put(
-          present ? existing.filter((entry) => entry.id !== bookmark.id) : [bookmark, ...existing],
-          KEYS.BOOKMARKS
+  async completeBookmarkInventory(
+    cycle: SyncCycleAuthorization,
+    signal: AbortSignal
+  ): Promise<void> {
+    await this.bookmarkCycle(cycle, signal, async (sync, user) => {
+      const inventory = await req(sync.get(bookmarkInventoryKey(cycle.scope)));
+      if (!inventory?.done) {
+        for (const bookmark of await readBookmarks(user)) {
+          const key = bookmarkRecordKey(cycle.scope, bookmark.id);
+          if (!(await req(sync.get(key)))) {
+            sync.put(
+              {
+                id: bookmark.id,
+                revision: null,
+                updatedAt: null,
+                queued: { bookmark, updatedAt: null }
+              } satisfies BookmarkTransferRecord,
+              key
+            );
+          }
+        }
+      }
+      sync.put({ ...initialInventoryProgress, done: true }, bookmarkInventoryKey(cycle.scope));
+    });
+  }
+
+  async applyRemoteBookmark(
+    cycle: SyncCycleAuthorization,
+    remote: BookmarkRemoteState,
+    signal: AbortSignal,
+    attempt?: BookmarkTransferAttempt
+  ): Promise<RosterReceptionResult> {
+    remote = parseBookmarkRemoteState(remote);
+    const id = bookmarkChangeId(remote);
+    const result = await this.bookmarkCycle<RosterReceptionResult>(
+      cycle,
+      signal,
+      async (sync, user) => {
+        const key = bookmarkRecordKey(cycle.scope, id);
+        const record: BookmarkTransferRecord = (await req(sync.get(key))) ?? {
+          id,
+          revision: null,
+          updatedAt: null
+        };
+        if (attempt) verifyBookmarkAttempt(record, attempt, cycle);
+        else if (record.pending) return 'uncertain';
+        if (record.conflict?.revision === remote.revision) return 'conflict';
+        if (record.revision === remote.revision && !record.conflict) return 'unchanged';
+
+        const bookmarks = await readBookmarks(user);
+        const local = bookmarks.find((bookmark) => bookmark.id === id);
+        const present = 'bookmark' in remote;
+        const pending =
+          record.pending && parseBookmarkWriteRequest(JSON.parse(record.pending.body));
+        const choice =
+          record.queued ??
+          (pending &&
+            ('bookmark' in pending
+              ? { bookmark: pending.bookmark, updatedAt: pending.updatedAt }
+              : { id, deleted: true as const, updatedAt: pending.updatedAt }));
+        if (
+          !!local !== present &&
+          (choice || record.conflict || (record.revision === null && local))
+        ) {
+          sync.put(
+            { ...record, pending: null, ...(choice ? { queued: choice } : {}), conflict: remote },
+            key
+          );
+          return 'conflict';
+        }
+
+        sync.put(
+          {
+            id,
+            revision: remote.revision,
+            updatedAt: local && present ? record.updatedAt : remote.updatedAt
+          } satisfies BookmarkTransferRecord,
+          key
         );
-        done(!present);
+        if (!!local === present) return 'unchanged';
+        putRemoteBookmark(user, bookmarks, remote);
+        return 'applied';
+      }
+    );
+    if (result === 'applied') notifySyncState('bookmark-refresh', cycle.scope);
+    return result;
+  }
+
+  async prepareBookmarkTransfer(
+    cycle: SyncCycleAuthorization,
+    id: string,
+    signal: AbortSignal
+  ): Promise<{ attempt: BookmarkTransferAttempt; retry: boolean }> {
+    return this.bookmarkCycle(cycle, signal, async (sync) => {
+      const key = bookmarkRecordKey(cycle.scope, id);
+      const inventory = await req(sync.get(bookmarkInventoryKey(cycle.scope)));
+      const record: BookmarkTransferRecord | undefined = await req(sync.get(key));
+      if (
+        !inventory?.done ||
+        !record ||
+        record.conflict ||
+        record.refused ||
+        (!record.queued && !record.pending)
+      )
+        throw new SyncTransferError('stale_base');
+      const retry = !!record.pending;
+      if (!record.pending) {
+        const operationId = crypto.randomUUID();
+        const body = JSON.stringify(
+          parseBookmarkWriteRequest({
+            schemaVersion: 1,
+            kind: 'bookmark',
+            edition: 'wh40k11ed',
+            operationId,
+            expectedRevision: record.revision,
+            ...record.queued
+          })
+        );
+        record.pending = { operationId, body };
+        delete record.queued;
+        sync.put(record, key);
+      }
+      return {
+        attempt: {
+          ...record.pending,
+          kind: 'bookmark-write',
+          id,
+          scope: cycle.scope,
+          transferGeneration: cycle.transferGeneration
+        },
+        retry
       };
     });
+  }
+
+  async settleBookmarkTransfer(
+    cycle: SyncCycleAuthorization,
+    attempt: BookmarkTransferAttempt,
+    confirmed: boolean,
+    signal: AbortSignal
+  ): Promise<void> {
+    await this.bookmarkCycle(cycle, signal, async (sync) => {
+      const key = bookmarkRecordKey(cycle.scope, attempt.id);
+      const record: BookmarkTransferRecord | undefined = await req(sync.get(key));
+      verifyBookmarkAttempt(record, attempt, cycle);
+      delete record.pending;
+      if (confirmed) record.revision = attempt.operationId;
+      else if (!record.queued) {
+        const write = parseBookmarkWriteRequest(JSON.parse(attempt.body));
+        record.queued =
+          'bookmark' in write
+            ? { bookmark: write.bookmark, updatedAt: write.updatedAt }
+            : { id: write.id, deleted: true, updatedAt: write.updatedAt };
+        record.refused = true;
+      }
+      sync.put(record, key);
+    });
+  }
+
+  async getBookmarkConflicts(scope: PersonalScope): Promise<BookmarkConflict[]> {
+    return this.syncTransaction(
+      scope,
+      async (tx) => {
+        const bookmarks = await readBookmarks(tx.objectStore(STORES.USER_DATA));
+        const records: BookmarkTransferRecord[] = await req(
+          tx.objectStore(STORES.SYNC_CONTROL).getAll(prefixRange(bookmarkPrefix(scope)))
+        );
+        return records.flatMap(({ id, updatedAt, conflict }) =>
+          conflict
+            ? [
+                {
+                  id,
+                  local: bookmarks.find((bookmark) => bookmark.id === id) ?? null,
+                  updatedAt,
+                  remote: conflict
+                }
+              ]
+            : []
+        );
+      },
+      undefined,
+      [STORES.USER_DATA],
+      undefined,
+      false
+    );
+  }
+
+  async resolveBookmarkConflict(
+    id: string,
+    scope: PersonalScope,
+    choice: 'local' | 'remote',
+    expectedRevision: string
+  ): Promise<boolean> {
+    const resolved = await this.personalTransaction<boolean>(
+      [STORES.USER_DATA, STORES.SYNC_CONTROL],
+      async (tx, state, done) => {
+        if (state.transitionId || !samePersonalScope(state, scope) || !state.accountId)
+          throw new SyncTransferError('scope');
+        const sync = tx.objectStore(STORES.SYNC_CONTROL);
+        const user = tx.objectStore(STORES.USER_DATA);
+        const key = bookmarkRecordKey(scope, id);
+        const record: BookmarkTransferRecord | undefined = await req(sync.get(key));
+        const remote = record?.conflict;
+        if (!record || !remote || remote.revision !== expectedRevision) return done(false);
+        const bookmarks = await readBookmarks(user);
+        const next: BookmarkTransferRecord = {
+          id,
+          revision: remote.revision,
+          updatedAt: remote.updatedAt
+        };
+        if (choice === 'remote') putRemoteBookmark(user, bookmarks, remote);
+        else {
+          const bookmark = bookmarks.find((item) => item.id === id);
+          next.updatedAt = record.updatedAt;
+          next.queued = bookmark
+            ? { bookmark, updatedAt: record.updatedAt }
+            : { id, deleted: true, updatedAt: record.updatedAt };
+        }
+        sync.put(next, key);
+        done(true);
+      }
+    );
+    if (resolved) {
+      notifySyncState('bookmark-refresh', scope);
+      notifySyncState('local-work', scope);
+    }
+    return resolved;
   }
 
   private writeRoster(

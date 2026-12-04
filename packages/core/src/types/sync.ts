@@ -99,3 +99,36 @@ export type CollectionReadErrorCode =
   | 'incompatible_edition'
   | 'invalid_remote_document'
   | 'unavailable';
+
+export type BookmarkSyncChange =
+  | { bookmark: import('./depot.js').Bookmark; updatedAt: string | null }
+  | { id: string; deleted: true; updatedAt: string | null };
+
+type BookmarkEnvelope = BookmarkSyncChange & {
+  schemaVersion: 1;
+  kind: 'bookmark';
+  edition: 'wh40k11ed';
+};
+
+export type BookmarkWriteRequest = BookmarkEnvelope & {
+  operationId: string;
+  expectedRevision: string | null;
+};
+export type BookmarkRemoteState = BookmarkEnvelope & { revision: string };
+export type BookmarkBackupAck = CollectionBackupAck;
+export type BookmarkListPage = RosterListPage;
+
+export type SyncLanguage = NonNullable<import('./depot.js').Settings['language']>;
+type LanguagePreference = {
+  schemaVersion: 1;
+  kind: 'preference';
+  edition: 'wh40k11ed';
+  id: 'language';
+  language: SyncLanguage;
+  updatedAt: string | null;
+};
+export type LanguagePreferenceWrite = LanguagePreference & {
+  operationId: string;
+  expectedRevision: string | null;
+};
+export type LanguagePreferenceState = LanguagePreference & { revision: string };

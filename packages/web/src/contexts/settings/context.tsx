@@ -2,6 +2,8 @@ import type { FC, ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import type { depot } from '@depot/core';
 import { offlineStorage } from '@/data/offline-storage';
+import { subscribeSyncState } from '@/data/personal-session';
+import { SyncTransferError } from '@/data/sync/types';
 import { DEFAULT_SETTINGS, mergeSettingsWithDefaults } from '@/constants/settings';
 import { applyTheme } from '@/utils/theme';
 import i18n, { detectBrowserLanguage } from '@/i18n';
@@ -36,9 +38,30 @@ export const SettingsProvider: FC<SettingsProviderProps> = ({ children }) => {
   }, []);
 
   useEffect(() => {
+    let read = 0;
+    const stop = subscribeSyncState((reason) => {
+      if (reason !== 'language-refresh') return;
+      const version = ++read;
+      void offlineStorage
+        .getSettings()
+        .then((stored) => {
+          if (version === read && stored)
+            setSettings((current) => ({ ...current, language: stored.language }));
+        })
+        .catch(() => {});
+    });
+    return () => {
+      read++;
+      stop();
+    };
+  }, []);
+
+  useEffect(() => {
     if (!loaded) return;
-    const language = settings.language ?? 'auto';
-    const resolved = language === 'auto' ? browserLanguage : language;
+    const resolved =
+      settings.language === 'fr' || settings.language === 'en'
+        ? settings.language
+        : browserLanguage;
     let cancelled = false;
     let preparation: ReturnType<typeof setTimeout> | undefined;
     void i18n.changeLanguage(resolved).then(() => {
@@ -70,15 +93,23 @@ export const SettingsProvider: FC<SettingsProviderProps> = ({ children }) => {
     return () => media.removeEventListener('change', onChange);
   }, [settings.theme]);
 
-  const updateSettings = useCallback(async (next: depot.Settings) => {
-    const merged = mergeSettingsWithDefaults(next);
-    try {
-      await offlineStorage.setSettings(merged);
-    } catch (error) {
-      console.error('Failed to save settings to IndexedDB:', error);
-    }
-    setSettings(merged);
-  }, []);
+  const updateSettings = useCallback(
+    async (next: depot.Settings) => {
+      const merged = mergeSettingsWithDefaults(next);
+      const languageChanged = merged.language !== settings.language;
+      try {
+        await offlineStorage.setSettings(merged, languageChanged);
+      } catch (error) {
+        if (error instanceof SyncTransferError && error.code === 'scope') throw error;
+        console.error('Failed to save settings to IndexedDB:', error);
+      }
+      setSettings((current) => ({
+        ...merged,
+        language: languageChanged ? merged.language : current.language
+      }));
+    },
+    [settings.language]
+  );
 
   return (
     <SettingsContext.Provider value={{ settings, updateSettings }}>

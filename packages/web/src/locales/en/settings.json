@@ -102,6 +102,13 @@
       "delete": "Apply the server deletion to this device."
     }
   },
+  "bookmarkConflicts": {
+    "title": "Bookmark conflicts",
+    "present": "Bookmarked",
+    "removed": "Removed",
+    "keepLocal": "Keep on this device",
+    "error": "Could not load or save the bookmark choice."
+  },
   "rosterSync": {
     "status": {
       "loading": "Loading sync status…",

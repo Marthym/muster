@@ -1,19 +1,21 @@
 import { expect, test, type Page } from '@playwright/test';
+import { createRoster } from './utils';
 
 test.skip(
   !process.env.WEB_BASE_URL || process.env.SYNC_AUTH_E2E !== '1',
-  'Requires local Pages and Keycloak'
+  'Requires the local sync gateway and Keycloak'
 );
 test.use({ trace: 'off', video: 'off', screenshot: 'off', locale: 'en-GB' });
 const connected = (page: Page) => expect(page.getByTestId('sync-status')).toHaveText('Connected.');
-async function login(page: Page) {
+async function login(page: Page, account = 'alice') {
+  const settingsUrl = new URL('/settings', page.url()).href;
   await page.getByRole('button', { name: 'Connect', exact: true }).focus();
   await page.keyboard.press('Enter');
-  await page.locator('#username').fill('alice');
-  await page.locator('#password').fill('alice-dev-only');
+  await page.locator('#username').fill(account);
+  await page.locator('#password').fill(`${account}-dev-only`);
   await page.locator('#rememberMe').check();
   await page.locator('#kc-login').click();
-  await expect(page).toHaveURL('http://localhost:8788/settings');
+  await expect(page).toHaveURL(settingsUrl);
   await connected(page);
 }
 async function settings(page: Page) {
@@ -93,6 +95,34 @@ test('guest, login, Remember Me, expiry, manual reconnect, logout and offline us
     ).toBe(true);
     expect(
       await page.evaluate(async () => {
+        const db = await new Promise<IDBDatabase>((resolve, reject) => {
+          const open = indexedDB.open('depot-offline');
+          open.onsuccess = () => resolve(open.result);
+          open.onerror = () => reject(open.error);
+        });
+        try {
+          const personalStores = Array.from(db.objectStoreNames).filter(
+            (store) => !['factionIndex', 'factionManifests', 'datasheets'].includes(store)
+          );
+          const tx = db.transaction(personalStores);
+          const records = await Promise.all(
+            personalStores.map(
+              (store) =>
+                new Promise<unknown[]>((resolve, reject) => {
+                  const read = tx.objectStore(store).getAll();
+                  read.onsuccess = () => resolve(read.result);
+                  read.onerror = () => reject(read.error);
+                })
+            )
+          );
+          return /eyJ[\w-]+\.[\w-]+\.[\w-]+/.test(JSON.stringify(records));
+        } finally {
+          db.close();
+        }
+      })
+    ).toBe(false);
+    expect(
+      await page.evaluate(async () => {
         const urls = (
           await Promise.all(
             (await caches.keys()).map(async (key) => (await caches.open(key)).keys())
@@ -159,4 +189,102 @@ test('guest, login, Remember Me, expiry, manual reconnect, logout and offline us
   await expect(page.getByTestId('sync-status')).toHaveText('Account connection is disabled.');
   await assertPrivateStorage();
   await context.close();
+});
+
+test('a new browser restores the current roster for the same account and another account cannot see it', async ({
+  browser
+}) => {
+  test.setTimeout(120_000);
+  const options = { baseURL: process.env.WEB_BASE_URL, locale: 'en-GB' };
+  const writer = await browser.newContext(options);
+  const reader = await browser.newContext(options);
+  const otherAccount = await browser.newContext(options);
+  const desktop = await writer.newPage();
+  const phone = await reader.newPage();
+  const other = await otherAccount.newPage();
+  try {
+    const { rosterName, rosterBaseUrl } = await createRoster(desktop);
+    const id = rosterBaseUrl.split('/').pop()!;
+    await desktop.goto('/settings');
+    const sent = desktop.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/sync/rosters/' + id) &&
+        response.request().method() === 'PUT' &&
+        response.status() === 200
+    );
+    await login(desktop);
+    expect((await sent).headers()['cache-control']).toBe('no-store');
+
+    await phone.goto('/settings');
+    const received = phone.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/sync/rosters/' + id) &&
+        response.request().method() === 'GET' &&
+        response.status() === 200
+    );
+    await login(phone);
+    expect((await received).headers()['cache-control']).toBe('no-store');
+    await expect
+      .poll(() =>
+        phone.evaluate(
+          (id) =>
+            new Promise((resolve) => {
+              const open = indexedDB.open('depot-offline');
+              open.onsuccess = () => {
+                const db = open.result;
+                const read = db.transaction('rosters').objectStore('rosters').get(id);
+                read.onsuccess = () => {
+                  db.close();
+                  resolve(read.result?.name);
+                };
+                read.onerror = () => {
+                  db.close();
+                  resolve(null);
+                };
+              };
+              open.onerror = () => resolve(null);
+            }),
+          id
+        )
+      )
+      .toBe(rosterName);
+    await phone.goto(rosterBaseUrl);
+    await expect(phone.getByRole('heading', { name: rosterName })).toBeVisible();
+
+    await other.goto('/settings');
+    const listed = other.waitForResponse(
+      (response) =>
+        new URL(response.url()).pathname === '/api/sync/rosters' &&
+        response.request().method() === 'GET' &&
+        response.status() === 200
+    );
+    await login(other, 'bob');
+    expect((await (await listed).json()).ids).not.toContain(id);
+  } finally {
+    await Promise.all([writer.close(), reader.close(), otherAccount.close()]);
+  }
+});
+
+test('a cancelled sign-in leaves synchronization disabled and sends no private request', async ({
+  page
+}) => {
+  const transfers: string[] = [];
+  page.on('request', (request) => {
+    const { pathname } = new URL(request.url());
+    if (pathname.startsWith('/api/sync/')) transfers.push(pathname);
+  });
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Connect', exact: true }).click();
+  await expect(page).toHaveURL(/\/protocol\/openid-connect\/auth\?/);
+  const authorization = new URL(page.url());
+  const callback = new URL(authorization.searchParams.get('redirect_uri')!);
+  callback.hash = new URLSearchParams({
+    error: 'access_denied',
+    state: authorization.searchParams.get('state')!
+  }).toString();
+  await page.goto(callback.href);
+  await expect(page).toHaveURL(new URL('/settings', callback).href);
+  await expect(page.getByTestId('sync-status')).toHaveText('Connection failed. You can try again.');
+  expect((await settings(page))?.syncEnabled ?? false).toBe(false);
+  expect(transfers).toEqual([]);
 });

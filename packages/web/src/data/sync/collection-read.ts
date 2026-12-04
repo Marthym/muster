@@ -6,6 +6,11 @@ import {
 } from '@depot/core/utils/sync';
 import type { PrivateSyncSession } from '@/auth/keycloak';
 
+type CollectionReader = Pick<
+  PrivateSyncSession,
+  'signal' | 'requireConnection' | 'listCollections' | 'getCollection'
+>;
+
 export class CollectionReadError extends Error {
   constructor(
     public code:
@@ -18,23 +23,23 @@ export class CollectionReadError extends Error {
     super(code);
   }
 }
-async function read(response: Response, session: PrivateSyncSession): Promise<unknown> {
+export async function readSyncJson(response: Response, signal: AbortSignal): Promise<unknown> {
   const invalid = () => new CollectionReadError('invalid_response');
   const reader = response.body?.getReader();
   if (!reader) throw invalid();
   const cancel = () => {
     void reader.cancel().catch(() => {});
   };
-  session.signal.addEventListener('abort', cancel, { once: true });
+  signal.addEventListener('abort', cancel, { once: true });
   let value: unknown;
   try {
     let size = 0,
       body = '';
     const decoder = new TextDecoder('utf-8', { fatal: true });
     while (true) {
-      session.signal.throwIfAborted();
+      signal.throwIfAborted();
       const chunk = await reader.read();
-      session.signal.throwIfAborted();
+      signal.throwIfAborted();
       if (chunk.done) break;
       size += chunk.value.byteLength;
       if (size > 262144) {
@@ -45,12 +50,18 @@ async function read(response: Response, session: PrivateSyncSession): Promise<un
     }
     value = JSON.parse(body + decoder.decode());
   } catch {
-    session.signal.throwIfAborted();
+    signal.throwIfAborted();
     throw invalid();
   } finally {
-    session.signal.removeEventListener('abort', cancel);
+    signal.removeEventListener('abort', cancel);
     reader.releaseLock();
   }
+  return value;
+}
+
+async function read(response: Response, session: CollectionReader): Promise<unknown> {
+  const value = await readSyncJson(response, session.signal);
+  const invalid = () => new CollectionReadError('invalid_response');
   if (response.status === 200) return value;
   if (
     !value ||
@@ -72,7 +83,7 @@ async function read(response: Response, session: PrivateSyncSession): Promise<un
   throw invalid();
 }
 export async function readCollectionPage(
-  session: PrivateSyncSession,
+  session: CollectionReader,
   cursor: string | null
 ): Promise<CollectionListPage> {
   const response = await session.listCollections(cursor);
@@ -87,7 +98,7 @@ export async function readCollectionPage(
   }
 }
 export async function readRemoteCollection(
-  session: PrivateSyncSession,
+  session: CollectionReader,
   id: string
 ): Promise<
   { status: 'found'; document: CollectionRemoteState; etag?: string } | { status: 'missing' }

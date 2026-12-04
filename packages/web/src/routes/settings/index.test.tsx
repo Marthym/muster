@@ -373,14 +373,12 @@ it('offers detach retry while disabled with a durable owner and disables control
   });
   vi.spyOn(auth, 'initializeAuth').mockResolvedValue(undefined);
   const disconnect = vi.spyOn(auth, 'disconnect').mockResolvedValue(undefined);
-  const session = vi
-    .spyOn(personal, 'usePersonalSession')
-    .mockReturnValue({
-      status: 'ready',
-      scope: { accountId: 'a', generation: 1 },
-      error: null,
-      canEditDocuments: false
-    });
+  const session = vi.spyOn(personal, 'usePersonalSession').mockReturnValue({
+    status: 'ready',
+    scope: { accountId: 'a', generation: 1 },
+    error: null,
+    canEditDocuments: false
+  });
   const view = render(<Settings />, { wrapper: TestWrapper });
   const retry = screen.getByRole('button', { name: 'Disconnect' });
   expect(retry).toBeEnabled();
@@ -496,6 +494,60 @@ it('offers local and server choices for each initial conflict', async () => {
     });
     view.rerender(<Settings />);
     expect(screen.queryByText(/Choice saved/)).toBeNull();
+  } finally {
+    vi.restoreAllMocks();
+  }
+});
+
+it('shows both dated bookmark choices and sends the displayed revision', async () => {
+  await i18n.changeLanguage('en');
+  const scope = { accountId: 'a', generation: 1 };
+  const id = 'faction:space-marines';
+  const date = '2026-12-02T00:00:00.000Z';
+  vi.spyOn(personal, 'usePersonalSession').mockReturnValue({
+    status: 'ready',
+    scope,
+    error: null,
+    canEditDocuments: true
+  });
+  const conflicts = vi.spyOn(offlineStorage, 'getBookmarkConflicts').mockResolvedValue([
+    {
+      id,
+      local: {
+        id,
+        kind: 'faction',
+        factionSlug: 'space-marines',
+        name: 'Space Marines',
+        createdAt: date
+      },
+      updatedAt: null,
+      remote: {
+        id,
+        updatedAt: date,
+        deleted: true,
+        kind: 'bookmark',
+        schemaVersion: 1,
+        edition: 'wh40k11ed',
+        revision: 'shown'
+      }
+    }
+  ]);
+  const resolve = vi
+    .spyOn(offlineStorage, 'resolveBookmarkConflict')
+    .mockImplementation(async () => {
+      conflicts.mockResolvedValue([]);
+      return true;
+    });
+  try {
+    render(<Settings />, { wrapper: TestWrapper });
+    const row = await screen.findByRole('group', { name: 'Space Marines' });
+    expect(within(row).getByText('Bookmarked')).toBeInTheDocument();
+    expect(within(row).getByText('Removed')).toBeInTheDocument();
+    expect(within(row).getByText('Modification date unknown')).toBeInTheDocument();
+    expect(within(row).getByRole('button', { name: 'Keep on this device' })).toBeEnabled();
+    fireEvent.click(within(row).getByRole('button', { name: 'Keep server version' }));
+    await waitFor(() => expect(resolve).toHaveBeenCalledWith(id, scope, 'remote', 'shown'));
+    await waitFor(() => expect(row).not.toBeInTheDocument());
   } finally {
     vi.restoreAllMocks();
   }
