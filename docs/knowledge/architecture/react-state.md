@@ -17,8 +17,8 @@ sources:
   resource: Dépôt Muster, fichier packages/web/src/contexts/roster/context.tsx
   title: packages/web/src/contexts/roster/context.tsx
 - id: guidance
-  resource: Dépôt Muster, fichier packages/web/AGENTS.md
-  title: packages/web/AGENTS.md
+  resource: Dépôt Muster, fichier .agents/skills/muster-ui/SKILL.md
+  title: .agents/skills/muster-ui/SKILL.md
 ---
 
 # Routage et état React
@@ -32,4 +32,4 @@ Le découpage du web distingue les composants d’interface (`components/`), les
 [^routes]: `packages/web/src/routes.tsx`
 [^app]: `packages/web/src/contexts/app-provider.tsx`
 [^roster]: `packages/web/src/contexts/roster/context.tsx`
-[^guidance]: `packages/web/AGENTS.md`
+[^guidance]: `.agents/skills/muster-ui/SKILL.md`

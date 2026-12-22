@@ -1,0 +1,27 @@
+---
+name: muster-testing
+description: Écrire, modifier ou diagnostiquer les tests Vitest et Playwright de Muster, notamment les tests de routes et composants, les simulacres de providers et les parcours navigateur.
+---
+
+# Tests de Muster
+
+Consulter `docs/knowledge/operations/testing.md` pour les contrôles du workspace et la configuration des tests navigateur et API.
+
+## Vitest
+
+- Placer les tests à proximité du code testé. Couvrir les nouveaux composants interactifs, la logique métier des composants et les cas limites. Les composants purement visuels peuvent être couverts par les tests de routes.
+- Adapter les `index.test.tsx` des routes lors des changements de vue ou de mise en page, notamment pour les actions principales, raccourcis et états vides concernés.
+- Utiliser `TestWrapper` de `@/test/test-utils` pour les tests nécessitant le routeur ou les providers de l'application. Il associe MemoryRouter et AppProvider. Ajouter explicitement `RosterProvider` si le parcours testé le nécessite.
+- Réutiliser les données de test et factories de `@/test/mock-data` (`createMockDatasheet`, `createMockFaction`, `createMockRoster`, etc.) en surchargeant uniquement les champs nécessaires au scénario.
+- Pour simuler un hook exporté avec son provider, utiliser `vi.mock('@/contexts/toast/context', { spy: true })` ou l'équivalent pour le module concerné, afin de préserver le fonctionnement du provider.
+- Tester les reducers de contexte directement avec des tests paramétrés. Tester les fonctions métier partagées dans core, à côté de leur implémentation.
+- Utiliser des sélecteurs `data-testid` stables pour la mise en page et les rôles ou labels pour les contrôles explicitement nommés. Éviter les recherches textuelles fragiles.
+- Commencer par le test pertinent le plus ciblé, par exemple `pnpm --filter @depot/web test -- src/routes/home/index.test.tsx`. Utiliser `--watch` pour les itérations locales ou `test:ci` pour le mode CI du web.
+
+## Playwright
+
+- Placer les scénarios dans `packages/web/e2e/*.spec.ts` et réutiliser les helpers de `e2e/utils.ts`, notamment `resetClientState` et `createRoster` lorsque nécessaire.
+- Isoler les scénarios. Utiliser le catalogue généré dans `packages/web/public/data/` et vérifier qu'il contient les données de test nécessaires. Privilégier le catalogue réel aux simulations réseau.
+- Réutiliser les identifiants de test, rôles et labels stables. Vérifier l'URL après chaque navigation et donner des noms explicites aux tests.
+- Lancer `pnpm --filter @depot/web test:e2e`. Consulter `packages/web/playwright.config.ts` pour le serveur, Chromium, les traces d'échec et les variables `PORT`, `HOST`, `WEB_BASE_URL`. Définir `WEB_BASE_URL` pour cibler un serveur déjà démarré.
+- Si Chromium est absent, l'installer avec `pnpm --filter @depot/web exec playwright install chromium`.
