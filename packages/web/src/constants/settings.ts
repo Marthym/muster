@@ -17,5 +17,6 @@ export const mergeSettingsWithDefaults = (
   settings?: depot.Settings | null
 ): Required<depot.Settings> => ({
   ...DEFAULT_SETTINGS,
-  ...(settings ?? {})
+  ...(settings ?? {}),
+  language: settings?.language === 'fr' || settings?.language === 'en' ? settings.language : 'auto'
 });

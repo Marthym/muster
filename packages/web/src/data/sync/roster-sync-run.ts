@@ -9,6 +9,8 @@ import {
 } from './roster-write';
 import { listExecutableCollectionIds, pushCollectionsInCycle } from './collection-write';
 import { pullCollectionsInCycle } from './collection-pull';
+import { pushBookmarksInCycle, syncBookmarksInCycle } from './bookmark-sync';
+import { syncLanguageInCycle } from './language-sync';
 import { applyInitialReconciliation, scanInitialInventory } from './initial-reconciliation';
 import { RosterReadError } from './roster-read';
 import { CollectionReadError } from './collection-read';
@@ -86,15 +88,25 @@ async function disconnectIds(
   scope: PersonalScope,
   signal: AbortSignal,
   permit: DisconnectPermit
-): Promise<[string[], string[]]> {
-  if ((await offlineStorage.getReconciliationPhase(scope)) === 'complete')
-    return executableIds(scope, signal, permit);
+): Promise<[string[], string[], string[], string[]]> {
+  if ((await offlineStorage.getReconciliationPhase(scope)) === 'complete') {
+    const [documents, bookmarks, language] = await Promise.all([
+      executableIds(scope, signal, permit),
+      offlineStorage.getBookmarkSyncWork(scope, permit),
+      offlineStorage.getLanguageSyncWork(scope, permit)
+    ]);
+    return [
+      ...documents,
+      bookmarks.executable,
+      language.initialized && language.waiting ? ['language'] : []
+    ];
+  }
   const { rosters, collections } = await offlineStorage.listAuthorizedInitialWrites(
     scope,
     signal,
     permit
   );
-  return [rosters, collections];
+  return [rosters, collections, [], []];
 }
 
 async function queuedIds(scope: PersonalScope, signal: AbortSignal, permit?: DisconnectPermit) {
@@ -110,7 +122,7 @@ function qualifiedIds([rosters, collections]: [string[], string[]]) {
 
 function pushDocuments(
   cycle: SyncCycleAuthorization,
-  [rosters, collections]: [string[], string[]],
+  [rosters, collections, bookmarks, language]: [string[], string[], string[]?, string[]?],
   endAt: number,
   capLastPhase: boolean,
   permit?: DisconnectPermit
@@ -119,6 +131,19 @@ function pushDocuments(
   if (rosters.length) phases.push((signal) => pushRostersInCycle(cycle, rosters, signal, permit));
   if (collections.length)
     phases.push((signal) => pushCollectionsInCycle(cycle, collections, signal, permit));
+  if (bookmarks?.length)
+    phases.push((signal) => pushBookmarksInCycle(cycle, bookmarks, signal, permit));
+  if (language?.length && permit)
+    phases.push(async (signal) => {
+      const { stop } = await syncLanguageInCycle(cycle, signal, permit);
+      const confirmed = stop === 'complete' || stop === 'more';
+      return {
+        confirmed: Number(confirmed),
+        remaining: Number(!confirmed),
+        blocked: 0,
+        stop: stop === 'error' ? 'storage' : stop === 'idle' || stop === 'more' ? 'partial' : stop
+      };
+    });
   return runPhases<RosterPushSummary>(cycle, phases, endAt, capLastPhase, {
     confirmed: 0,
     remaining: 0,
@@ -135,8 +160,16 @@ export async function pushQueuedDocuments(
   const summary: RosterPushSummary = { confirmed: 0, remaining: 0, blocked: 0, stop: 'complete' };
   const endAt =
     performance.now() + Math.max(0, (getDisconnectDeadline(permit) ?? Date.now()) - Date.now());
+  const countWaiting = async (abort: AbortSignal) => {
+    const [documents, bookmarks, language] = await Promise.all([
+      queuedIds(scope, abort, permit),
+      offlineStorage.getBookmarkSyncWork(scope, permit),
+      offlineStorage.getLanguageSyncWork(scope, permit)
+    ]);
+    return documents.flat().length + bookmarks.waiting + Number(language.waiting);
+  };
   try {
-    summary.remaining = (await queuedIds(scope, signal, permit)).flat().length;
+    summary.remaining = await countWaiting(signal);
     if (!summary.remaining) return summary;
     const admitted = await disconnectIds(scope, signal, permit);
     summary.blocked = Math.max(0, summary.remaining - admitted.flat().length);
@@ -153,7 +186,7 @@ export async function pushQueuedDocuments(
       try {
         const results = await pushDocuments(cycle, ids, endAt, false, permit);
         summary.confirmed = results.reduce((total, result) => total + result.confirmed, 0);
-        summary.remaining = (await queuedIds(scope, combined, permit)).flat().length;
+        summary.remaining = await countWaiting(combined);
         summary.stop =
           results.find((result) => stopsCycle(result.stop))?.stop ??
           results.find((result) => result.stop === 'deadline')?.stop ??
@@ -234,35 +267,51 @@ export async function runRosterSyncCycle(
           lastCycle = 'incomplete';
           return stopped.stop === 'disabled' ? 'cancelled' : (stopped.stop as RosterCycleOutcome);
         }
-        const pulled = await runPhases<RosterPullSummary>(
+        const pulled = await runPhases<
+          Pick<RosterPullSummary, 'stop'> | { stop: RosterCycleOutcome } | { stop: 'deadline' }
+        >(
           cycle,
           [
             (phase) => pullRostersInCycle(cycle, scope, advance, phase),
-            (phase) => pullCollectionsInCycle(cycle, scope, phase, advance)
+            (phase) => pullCollectionsInCycle(cycle, scope, phase, advance),
+            (phase) => syncBookmarksInCycle(cycle, phase, advance),
+            (phase) => syncLanguageInCycle(cycle, phase)
           ],
           endAt,
-          false,
-          { applied: 0, unchanged: 0, conflicts: 0, uncertain: 0, stop: 'deadline' }
+          true,
+          { stop: 'deadline' }
         );
         const pullStop = pulled.find((value) => stopsCycle(value.stop));
         if (pullStop) {
           lastCycle = 'incomplete';
           return pullStop.stop === 'disabled' ? 'cancelled' : (pullStop.stop as RosterCycleOutcome);
         }
-        if (pulled.some(({ stop }) => stop === 'invalid_remote' || stop === 'storage'))
-          return 'error';
-        const [queues, rosterConflicts, collectionConflicts] = await Promise.all([
-          queuedIds(scope, combined),
-          offlineStorage.getRosterConflicts(scope),
-          offlineStorage.getCollectionConflicts(scope)
-        ]);
-        const waiting = queues.flat().length;
-        const conflicts = rosterConflicts.length + collectionConflicts.length;
         if (
-          pulled.length === 2 &&
+          pulled.some(
+            ({ stop }) => stop === 'invalid_remote' || stop === 'storage' || stop === 'error'
+          )
+        )
+          return 'error';
+        const [queues, rosterConflicts, collectionConflicts, bookmarkWork, languageWork] =
+          await Promise.all([
+            queuedIds(scope, combined),
+            offlineStorage.getRosterConflicts(scope),
+            offlineStorage.getCollectionConflicts(scope),
+            offlineStorage.getBookmarkSyncWork(scope),
+            offlineStorage.getLanguageSyncWork(scope)
+          ]);
+        const waiting = queues.flat().length;
+        const conflicts =
+          rosterConflicts.length + collectionConflicts.length + bookmarkWork.conflicts;
+        if (
+          pulled.length === 4 &&
           pulled.every(({ stop }) => stop === 'complete') &&
           pushed.every(({ stop }) => stop === 'complete') &&
           !waiting &&
+          !bookmarkWork.waiting &&
+          bookmarkWork.inventory.done &&
+          languageWork.initialized &&
+          !languageWork.waiting &&
           !conflicts
         ) {
           lastCycle = 'complete';
@@ -271,9 +320,10 @@ export async function runRosterSyncCycle(
         lastCycle = 'incomplete';
         if (
           pushed.some(({ stop }) => stop === 'retry') ||
-          pulled.some(({ stop }) => stop === 'partial')
+          pulled.some(({ stop }) => stop === 'partial' || stop === 'retry')
         )
           return 'retry';
+        if (pulled.some(({ stop }) => stop === 'more')) return 'more';
         if (waiting) {
           const remaining = qualifiedIds(await executableIds(scope, combined));
           if (

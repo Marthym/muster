@@ -17,7 +17,8 @@ type Snapshot = Readonly<{
 }>;
 let snapshot: Snapshot = { status: 'loading', scope: null, error: null };
 const listeners = new Set<() => void>();
-type SyncReason = 'local-work' | 'refresh' | 'collection-refresh';
+type SyncReason =
+  'local-work' | 'refresh' | 'collection-refresh' | 'bookmark-refresh' | 'language-refresh';
 const syncListeners = new Set<(reason: SyncReason) => void>();
 export const subscribeSyncState = (listener: (reason: SyncReason) => void) => {
   syncListeners.add(listener);
@@ -160,7 +161,12 @@ export function initializePersonalSession(): Promise<void> {
       channel = new BroadcastChannel('depot-personal');
       channel.addEventListener('message', (event) => {
         if (event.data === 'sync') publishSync('refresh', null);
-        if (event.data?.reason === 'local-work' || event.data?.reason === 'collection-refresh')
+        if (
+          event.data?.reason === 'local-work' ||
+          event.data?.reason === 'collection-refresh' ||
+          event.data?.reason === 'bookmark-refresh' ||
+          event.data?.reason === 'language-refresh'
+        )
           publishSync(event.data.reason, event.data.scope);
         if (event.data === 'pause') void pause().catch(() => {});
         if (event.data === 'resume') void reconcile().catch(() => {});

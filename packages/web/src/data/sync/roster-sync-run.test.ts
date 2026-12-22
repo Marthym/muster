@@ -35,6 +35,13 @@ vi.mock('../offline-storage', () => ({
     listQueuedRosterIds: m.queued,
     listQueuedCollectionIds: m.queuedCollections,
     getCollectionConflicts: async () => [],
+    getLanguageSyncWork: async () => ({ initialized: true, waiting: false }),
+    getBookmarkSyncWork: async () => ({
+      inventory: { done: true, cursor: null },
+      waiting: 0,
+      conflicts: 0,
+      executable: []
+    }),
     getSyncAvailability: async () => ({ remaining: 5, nextAllowedAt: 0 })
   }
 }));
@@ -59,6 +66,13 @@ vi.mock('./collection-write', () => ({
   listExecutableCollectionIds: m.executableCollections,
   pushCollectionsInCycle: m.pushCollections
 }));
+
+vi.mock('./bookmark-sync', () => ({
+  syncBookmarksInCycle: async () => ({ stop: 'complete' }),
+  pushBookmarksInCycle: async () => ({ stop: 'complete', confirmed: 0, remaining: 0, blocked: 0 })
+}));
+
+vi.mock('./language-sync', () => ({ syncLanguageInCycle: async () => ({ stop: 'complete' }) }));
 
 const scope = { accountId: 'account', generation: 1 };
 const run = () => runRosterSyncCycle(scope, new AbortController().signal);

@@ -28,6 +28,7 @@ it('rejects absent configuration and requires the literal local opt-in', async (
   for (const env of [
     {},
     {
+      SYNC_ALLOWED_ORIGIN: 'https://app.example',
       SYNC_AUTH_PROVIDER: 'keycloak',
       SYNC_OIDC_ISSUER: 'http://localhost:8080/realms/muster-dev',
       SYNC_OIDC_AUDIENCE: 'muster-sync',
@@ -42,8 +43,13 @@ it('rejects absent configuration and requires the literal local opt-in', async (
   }
 });
 it('switches cached handlers between Google and Keycloak without sharing proofs', async () => {
-  const google = { SYNC_AUTH_PROVIDER: 'google', SYNC_GOOGLE_CLIENT_ID: 'google-web' };
+  const google = {
+    SYNC_ALLOWED_ORIGIN: 'https://app.example',
+    SYNC_AUTH_PROVIDER: 'google',
+    SYNC_GOOGLE_CLIENT_ID: 'google-web'
+  };
   const keycloak = {
+    SYNC_ALLOWED_ORIGIN: 'https://app.example',
     SYNC_AUTH_PROVIDER: 'keycloak',
     SYNC_OIDC_ISSUER: config.issuer,
     SYNC_OIDC_AUDIENCE: config.audience,
@@ -70,6 +76,7 @@ it('switches cached handlers between Google and Keycloak without sharing proofs'
 });
 it('reuses one handler and replaces it when any configuration changes', async () => {
   const env = {
+    SYNC_ALLOWED_ORIGIN: 'https://app.example',
     SYNC_AUTH_PROVIDER: 'keycloak',
     SYNC_OIDC_ISSUER: config.issuer,
     SYNC_OIDC_AUDIENCE: config.audience,
@@ -114,6 +121,7 @@ it.each(['rosters', 'collections'])(
   'keeps identity available without valid storage and rotates S3 signing credentials: %s',
   async (resource) => {
     const env = {
+      SYNC_ALLOWED_ORIGIN: 'https://app.example',
       SYNC_AUTH_PROVIDER: 'keycloak',
       SYNC_OIDC_ISSUER: config.issuer,
       SYNC_OIDC_AUDIENCE: config.audience,
@@ -201,6 +209,7 @@ it.each(['rosters', 'collections'])(
 );
 it.each(['rosters', 'collections'])('serves_private_gets_through_pages: %s', async (resource) => {
   const env = {
+    SYNC_ALLOWED_ORIGIN: 'https://app.example',
     SYNC_AUTH_PROVIDER: 'keycloak',
     SYNC_OIDC_ISSUER: config.issuer,
     SYNC_OIDC_AUDIENCE: config.audience,
@@ -233,4 +242,57 @@ it.each(['rosters', 'collections'])('serves_private_gets_through_pages: %s', asy
     expect(response.status).toBe(status);
     expect(response.headers.get('cache-control')).toBe('no-store');
   }
+});
+
+it('rejects private API requests from an unconfigured origin before verifying a proof', async () => {
+  const credential = await token();
+  const env = {
+    SYNC_ALLOWED_ORIGIN: 'https://app.example',
+    SYNC_AUTH_PROVIDER: 'keycloak',
+    SYNC_OIDC_ISSUER: config.issuer,
+    SYNC_OIDC_AUDIENCE: config.audience,
+    SYNC_OIDC_JWKS_URL: config.jwksUrl
+  };
+  for (const [url, origin] of [
+    ['https://preview.example/api/sync/me', 'https://preview.example'],
+    ['https://app.example/api/sync/me', 'https://other.example']
+  ]) {
+    const response = await onRequest({
+      env,
+      request: new Request(url, {
+        headers: { Origin: origin, Authorization: `Bearer ${credential}` }
+      })
+    });
+    expect(response.status).toBe(403);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(response.headers.get('access-control-allow-origin')).toBeNull();
+  }
+  expect(network).not.toHaveBeenCalled();
+  expect(
+    (
+      await onRequest({
+        env,
+        request: new Request('https://app.example/api/sync/me', {
+          headers: { Origin: 'https://app.example', Authorization: `Bearer ${credential}` }
+        })
+      })
+    ).status
+  ).toBe(200);
+});
+
+it('stays unavailable until a public origin is configured', async () => {
+  const credential = await token();
+  const response = await onRequest({
+    env: {
+      SYNC_AUTH_PROVIDER: 'keycloak',
+      SYNC_OIDC_ISSUER: config.issuer,
+      SYNC_OIDC_AUDIENCE: config.audience,
+      SYNC_OIDC_JWKS_URL: config.jwksUrl
+    },
+    request: new Request('https://app.example/api/sync/me', {
+      headers: { Authorization: `Bearer ${credential}` }
+    })
+  });
+  expect(response.status).toBe(503);
+  expect(network).not.toHaveBeenCalled();
 });

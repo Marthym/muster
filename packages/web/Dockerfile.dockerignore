@@ -1,0 +1,13 @@
+.git
+.aws
+**/node_modules
+**/dist
+!packages/cli/dist
+packages/cli/dist/*
+!packages/cli/dist/source_data
+**/.env*
+**/.npmrc
+**/*.tsbuildinfo
+packages/web/public/data
+packages/web/playwright-report
+packages/web/test-results

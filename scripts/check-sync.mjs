@@ -65,6 +65,13 @@ async function check() {
       assert.equal(me.status, 200);
       assert.equal(me.headers.get('cache-control'), 'no-store');
       assert.deepEqual(await me.json(), { accountId });
+      const oversized = await request(`${api}/api/sync/bookmarks/faction:cache-check`, {
+        method: 'PUT',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+        body: ' '.repeat(262145)
+      });
+      assert.equal(oversized.status, 413);
+      assert.equal(oversized.headers.get('cache-control'), 'no-store');
     }
   }
   assert.notEqual(accounts[0], accounts[1]);

@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test.skip(!process.env.WEB_BASE_URL, 'Nécessite le build servi par Pages');
+test.skip(!process.env.WEB_BASE_URL, 'Nécessite le build servi avec la passerelle');
+const privateDocuments = [
+  '/api/sync/collections/cache-check',
+  '/api/sync/bookmarks/faction:cache-check',
+  '/api/sync/preferences/language'
+];
 
 test('sync navigation bypasses the app shell and private responses stay uncached', async ({
   page,
@@ -28,20 +33,20 @@ test('sync navigation bypasses the app shell and private responses stay uncached
     });
   expect(await privateEntries()).toEqual([]);
 
-  for (const url of ['/api/sync/collections', '/api/sync/collections/cache-check']) {
+  for (const url of ['/api/sync/collections', '/api/sync/bookmarks', ...privateDocuments]) {
     const response = await page.goto(url);
     expect(response?.status()).toBe(401);
     expect(response?.headers()['cache-control']).toBe('no-store');
   }
-  for (const resource of ['rosters', 'collections']) {
-    const put = await page.evaluate(async (resource) => {
-      const response = await fetch(`/api/sync/${resource}/cache-check`, {
+  for (const url of ['/api/sync/rosters/cache-check', ...privateDocuments]) {
+    const put = await page.evaluate(async (url) => {
+      const response = await fetch(url, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name: 'private-cache-marker' })
       });
       return { status: response.status, cache: response.headers.get('cache-control') };
-    }, resource);
+    }, url);
     expect(put).toEqual({ status: 401, cache: 'no-store' });
   }
   expect(
@@ -68,11 +73,7 @@ test('sync navigation bypasses the app shell and private responses stay uncached
   await page.goto('/factions');
   await context.setOffline(true);
   expect((await page.reload())?.ok()).toBe(true);
-  for (const url of [
-    '/api/sync/me',
-    '/api/sync/collections',
-    '/api/sync/collections/cache-check'
-  ]) {
+  for (const url of ['/api/sync/me', '/api/sync/collections', ...privateDocuments]) {
     const offline = await page.evaluate(async (url) => {
       try {
         const response = await fetch(url);

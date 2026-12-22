@@ -1,5 +1,8 @@
 import type { SyncIdentity } from '@depot/core';
 import {
+  parseBookmarkRemoteState,
+  parseLanguagePreferenceState,
+  parseBookmarkListPage,
   parseCollectionRemoteState,
   parseCollectionListPage,
   parseSyncEtag
@@ -11,8 +14,16 @@ export async function handleCollectionRead(
   request: Request,
   identity: SyncIdentity,
   id: string | null,
-  store: S3Store
+  store: S3Store,
+  kind: 'collection' | 'bookmark' | 'preference' = 'collection'
 ): Promise<Response> {
+  const parsePage = kind === 'bookmark' ? parseBookmarkListPage : parseCollectionListPage;
+  const parseState =
+    kind === 'bookmark'
+      ? parseBookmarkRemoteState
+      : kind === 'preference'
+        ? parseLanguagePreferenceState
+        : parseCollectionRemoteState;
   const error = (error: string, status: number) => reply({ error }, status);
   const params = new URL(request.url).searchParams;
   const cursor = params.get('cursor');
@@ -22,11 +33,13 @@ export async function handleCollectionRead(
       params.getAll('cursor').length > 1
     )
       throw Error();
-    parseCollectionListPage({ ids: id === null ? [] : [id], nextCursor: cursor });
+    if (kind === 'preference') {
+      if (id !== 'language') throw Error();
+    } else parsePage({ ids: id === null ? [] : [id], nextCursor: cursor });
   } catch {
     return error('invalid_request', 400);
   }
-  const prefix = `accounts/${identity.accountId}/collections/`;
+  const prefix = `accounts/${identity.accountId}/${kind}s/`;
   let body: string;
   let etag: string;
   try {
@@ -36,7 +49,7 @@ export async function handleCollectionRead(
         if (!key.startsWith(prefix) || !key.endsWith('.json')) throw Error();
         return key.slice(prefix.length, -5);
       });
-      const result = parseCollectionListPage({
+      const result = parsePage({
         ids,
         nextCursor: page.nextCursor,
         ...(page.etags
@@ -69,13 +82,20 @@ export async function handleCollectionRead(
       'schemaVersion' in value &&
       'edition' in value &&
       'kind' in value &&
-      value.kind === 'collection'
+      value.kind === kind
     ) {
       if (value.schemaVersion !== 1) return error('unsupported_schema', 409);
       if (value.edition !== 'wh40k11ed') return error('incompatible_edition', 409);
     }
-    const document = parseCollectionRemoteState(value);
-    if (('collection' in document ? document.collection.id : document.id) !== id) throw Error();
+    const document = parseState(value);
+    if (
+      ('collection' in document
+        ? document.collection.id
+        : 'bookmark' in document
+          ? document.bookmark.id
+          : document.id) !== id
+    )
+      throw Error();
     const response = reply(document, 200);
     response.headers.set('ETag', etag);
     return response;

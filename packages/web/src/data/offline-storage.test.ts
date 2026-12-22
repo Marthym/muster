@@ -529,26 +529,43 @@ describe('OfflineStorage', () => {
       mockTransaction.onabort();
       await rejected;
     });
-    it('ordinary settings update preserves current syncEnabled', async () => {
-      const pending = offlineStorage.setSettings({
-        theme: 'light',
-        syncEnabled: false,
-        syncProvider: 'keycloak'
-      });
+    it('ordinary settings update preserves the durable sync flags and current language', async () => {
+      const state = { ...mockRequest, result: { accountId: null, generation: 0 } };
+      mockTransaction.objectStore.mockImplementation((name: string) =>
+        name === 'personalState' ? { get: () => state } : mockObjectStore
+      );
+      read.result = { ...read.result, language: 'fr' };
+      const pending = offlineStorage.setSettings(
+        {
+          theme: 'light',
+          syncEnabled: false,
+          syncProvider: 'keycloak',
+          language: 'en'
+        },
+        false
+      );
+      await vi.waitFor(() => expect(state.onsuccess).toBeTypeOf('function'));
+      state.onsuccess();
       await vi.waitFor(() => expect(read.onsuccess).toBeTypeOf('function'));
       read.onsuccess();
       await Promise.resolve();
       expect(mockObjectStore.put).toHaveBeenLastCalledWith(
-        expect.objectContaining({ theme: 'light', syncEnabled: true, syncProvider: 'google' }),
+        expect.objectContaining({
+          theme: 'light',
+          syncEnabled: true,
+          syncProvider: 'google',
+          language: 'fr'
+        }),
         'settings'
       );
-      write.onsuccess?.();
+      mockTransaction.oncomplete();
       await pending;
     });
   });
 
   describe('setSettings', () => {
     it('should store settings in IndexedDB', async () => {
+      mockTransaction.objectStore.mockReturnValue(mockObjectStore);
       mockObjectStore.get.mockImplementation(() => {
         const request = { ...mockRequest };
         setTimeout(() => request.onsuccess?.(), 0);
@@ -557,7 +574,7 @@ describe('OfflineStorage', () => {
       mockObjectStore.put.mockImplementation(() => {
         const request = { ...mockRequest };
         setTimeout(() => {
-          if (request.onsuccess) request.onsuccess();
+          mockTransaction.oncomplete();
         }, 0);
         return request;
       });
@@ -1042,6 +1059,7 @@ describe('manual backup commit boundary', () => {
   let transferGeneration: number;
   let local: any;
   let rows: any[];
+  let bookmarks: depot.Bookmark[];
   beforeEach(async () => {
     vi.resetModules();
     storage = (await import('./offline-storage')).offlineStorage;
@@ -1049,6 +1067,7 @@ describe('manual backup commit boundary', () => {
     record = undefined;
     transferGeneration = 0;
     rows = [];
+    bookmarks = [];
     local = JSON.parse(body).roster;
     tx = {
       objectStore: (store: string) => ({
@@ -1082,7 +1101,9 @@ describe('manual backup commit boundary', () => {
                             Array.isArray(key) &&
                             key[0] === 'initial-reconciliation'
                           ? { phase: 'complete' }
-                          : undefined;
+                          : store === 'userData'
+                            ? structuredClone(bookmarks)
+                            : undefined;
             request.onsuccess?.();
           });
           return request;
@@ -1112,6 +1133,87 @@ describe('manual backup commit boundary', () => {
       }
     } as any;
   });
+  it('adopts the remote revision for an existing bookmark without replacing its local name', async () => {
+    const bookmark: depot.Bookmark = {
+      id: 'faction:space-marines',
+      kind: 'faction',
+      factionSlug: 'space-marines',
+      name: 'Local',
+      createdAt: '2026-12-02T00:00:00.000Z'
+    };
+    bookmarks = [bookmark];
+    const signal = new AbortController().signal;
+    const starting = storage.beginRosterSyncCycle(scope, Date.now(), signal);
+    await vi.waitFor(() => expect(writes.some((entry) => entry.store === 'syncCycles')).toBe(true));
+    tx.oncomplete();
+    const cycle = await starting;
+    const remote = {
+      schemaVersion: 1 as const,
+      kind: 'bookmark' as const,
+      edition: 'wh40k11ed' as const,
+      revision: operationId,
+      bookmark: { ...bookmark, name: 'Remote' },
+      updatedAt: null
+    };
+    const reception = storage.applyRemoteBookmark(cycle, remote, signal);
+    await vi.waitFor(() =>
+      expect(writes).toContainEqual(
+        expect.objectContaining({
+          value: expect.objectContaining({ revision: operationId })
+        })
+      )
+    );
+    tx.oncomplete();
+    expect(await reception).toBe('unchanged');
+    expect(writes.some((entry) => entry.store === 'userData')).toBe(false);
+
+    transferGeneration++;
+    await expect(storage.applyRemoteBookmark(cycle, remote, signal)).rejects.toMatchObject({
+      code: 'scope'
+    });
+  });
+
+  it('retries the first bookmark inventory after its local commit aborts', async () => {
+    const bookmark: depot.Bookmark = {
+      id: 'faction:space-marines',
+      kind: 'faction',
+      factionSlug: 'space-marines',
+      name: 'Local',
+      createdAt: '2026-12-02T00:00:00.000Z'
+    };
+    bookmarks = [bookmark];
+    const signal = new AbortController().signal;
+    const starting = storage.beginRosterSyncCycle(scope, Date.now(), signal);
+    await vi.waitFor(() => expect(writes.some((entry) => entry.store === 'syncCycles')).toBe(true));
+    tx.oncomplete();
+    const cycle = await starting;
+
+    const pending = storage.completeBookmarkInventory(cycle, signal);
+    const aborted = expect(pending).rejects.toMatchObject({ code: 'storage' });
+    await vi.waitFor(() =>
+      expect(writes).toContainEqual(
+        expect.objectContaining({
+          key: ['bookmark-inventory', scope.accountId, scope.generation],
+          value: expect.objectContaining({ done: true })
+        })
+      )
+    );
+    tx.onabort();
+    await aborted;
+
+    writes = [];
+    const repeated = storage.completeBookmarkInventory(cycle, signal);
+    await vi.waitFor(() =>
+      expect(writes).toContainEqual(
+        expect.objectContaining({
+          value: expect.objectContaining({ queued: { bookmark, updatedAt: null } })
+        })
+      )
+    );
+    tx.oncomplete();
+    await repeated;
+  });
+
   it('rejects_remote_documents_and_obsolete_authorizations_before_writing', async () => {
     const { operationId: revision, expectedRevision: _, ...value } = JSON.parse(body);
     const document = { ...value, revision };

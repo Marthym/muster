@@ -46,7 +46,13 @@ vi.mock('../offline-storage', () => ({
     listQueuedRosterIds: m.queued,
     getRosterConflicts: m.conflicts,
     listQueuedCollectionIds: async () => [],
-    getCollectionConflicts: async () => []
+    getCollectionConflicts: async () => [],
+    getLanguageSyncWork: async () => ({ initialized: true, waiting: false }),
+    getBookmarkSyncWork: async () => ({
+      inventory: { done: true, cursor: null },
+      waiting: 0,
+      conflicts: 0
+    })
   }
 }));
 vi.mock('./roster-sync-run', () => ({ runRosterSyncCycle: m.run }));

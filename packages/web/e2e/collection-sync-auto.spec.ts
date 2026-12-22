@@ -54,8 +54,10 @@ async function privateTransport(context: BrowserContext) {
           const get = (type, id) => fetch('/api/sync/' + type + '/' + id, { signal });
           return work({
             signal,
+            getLanguage: () => Promise.resolve(Response.json({ error: 'not_found' }, { status: 404 })),
             listRosters: cursor => list('rosters', cursor),
             getRoster: id => get('rosters', id),
+            listBookmarks: () => Promise.resolve(Response.json({ ids: [], nextCursor: null })),
             listCollections: cursor => list('collections', cursor),
             getCollection: id => get('collections', id),
             putCollection: (id, body) => fetch('/api/sync/collections/' + id, { method: 'PUT', body, signal }),
