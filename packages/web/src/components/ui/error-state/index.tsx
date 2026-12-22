@@ -45,7 +45,7 @@ const ErrorState: FC<ErrorStateProps> = ({
         </div>
         {stackTrace && (
           <details className="text-left w-full mt-2">
-            <summary className="cursor-pointer text-sm text-subtle hover:text-foreground mb-2 text-center transition-colors">
+            <summary className="cursor-pointer text-sm text-muted hover:text-foreground mb-2 text-center transition-colors">
               {t('error.technicalDetails')}
             </summary>
             <pre className="p-3 bg-danger-surface border border-danger-border rounded-sm font-mono text-xs text-danger-fg overflow-auto max-h-32 sm:max-h-40 w-full">

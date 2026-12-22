@@ -28,7 +28,7 @@ const ToggleSwitch: FC<ToggleSwitchProps> = ({
     <span className="text-sm font-medium text-foreground">{label}</span>
     <span
       className={cx(
-        'relative inline-flex flex-shrink-0 rounded-full border-2 border-transparent bg-surface-soft transition-colors duration-200 ease-in-out has-[:checked]:bg-accent-600 dark:has-[:checked]:bg-accent-500 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-600 dark:has-[:focus-visible]:outline-accent-500',
+        'relative inline-flex flex-shrink-0 rounded-full border-2 border-border-strong bg-surface-soft transition-colors duration-200 ease-in-out has-[:checked]:bg-action-primary has-[:checked]:border-border-accent has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus',
         sizeClasses[size].track
       )}
     >
@@ -45,7 +45,7 @@ const ToggleSwitch: FC<ToggleSwitchProps> = ({
       <span
         aria-hidden="true"
         className={cx(
-          'pointer-events-none inline-block translate-x-0 transform rounded-full bg-surface-card shadow-e1 transition duration-200 ease-in-out',
+          'pointer-events-none inline-block translate-x-0 transform rounded-full bg-surface-card peer-checked:bg-action-ink shadow-e1 transition duration-200 ease-in-out',
           sizeClasses[size].knob
         )}
       />

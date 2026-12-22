@@ -215,7 +215,7 @@ export const DatasheetBrowser = <T extends DatasheetListItem>({
           clearTestId="datasheet-search-clear"
         />
         {supplement.isFiltered && supplement.label ? (
-          <span className="text-xs text-subtle" data-testid="supplement-summary">
+          <span className="text-xs text-muted" data-testid="supplement-summary">
             {t(supplement.selected === CODEX_SLUG ? 'coreSupplementSummary' : 'supplementSummary', {
               label: supplement.selected === CODEX_SLUG ? t('noSupplement') : supplement.label,
               count: supplement.filteredActive.length
@@ -235,7 +235,7 @@ export const DatasheetBrowser = <T extends DatasheetListItem>({
           />
         ) : null}
         {showItemCount ? (
-          <span className="text-sm text-subtle">
+          <span className="text-sm text-muted">
             {t('showingDatasheets', {
               visible: visibleDatasheets.length,
               count: filteredBySettings.length
@@ -266,7 +266,7 @@ export const DatasheetBrowser = <T extends DatasheetListItem>({
           </Grid>
         )
       ) : (
-        <div className="flex flex-col items-center justify-center py-12 text-center text-subtle">
+        <div className="flex flex-col items-center justify-center py-12 text-center text-muted">
           <p>{emptyMessage}</p>
         </div>
       )}

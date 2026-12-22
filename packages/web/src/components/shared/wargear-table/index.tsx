@@ -114,7 +114,7 @@ const WargearTable: React.FC<WargearTableProps> = ({ wargear, title, type }) => 
           {headers.map((header) => (
             <th
               key={header}
-              className="py-1 text-center font-mono text-[9px] leading-none font-bold uppercase text-subtle"
+              className="py-1 text-center font-mono text-[9px] leading-none font-bold uppercase text-muted"
             >
               {header}
             </th>

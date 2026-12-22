@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import type { depot } from '@depot/core';
 
 import { TestWrapper } from '@/test/test-utils';
@@ -8,8 +8,17 @@ import Home from './index';
 import i18n from '@/i18n';
 
 vi.mock('@/components/layout', () => ({
-  default: ({ children, title }: { children: React.ReactNode; title: string }) => (
+  default: ({
+    children,
+    title,
+    desktopContext
+  }: {
+    children: React.ReactNode;
+    title: string;
+    desktopContext?: React.ReactNode;
+  }) => (
     <div data-testid="app-layout" data-title={title}>
+      {desktopContext}
       {children}
     </div>
   )
@@ -84,10 +93,13 @@ describe('Home', () => {
     vi.clearAllMocks();
     mockUseRosters.rosters = [];
     mockUseRosters.loading = false;
+    mockUseRosters.error = null;
     mockUseCollections.collections = [];
     mockUseCollections.loading = false;
+    mockUseCollections.error = null;
     mockUseBookmarks.bookmarks = [];
     mockUseBookmarks.loading = false;
+    mockUseBookmarks.error = null;
     mockFactionsContext.dataVersion = '2024.10.01';
   });
 
@@ -98,11 +110,19 @@ describe('Home', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByTestId('home-hero')).toHaveTextContent('muster now speaks French');
+    expect(screen.getByTestId('home-hero')).toHaveTextContent('Muster now speaks French');
     expect(screen.getByTestId('home-hero')).toHaveTextContent('@Marthym');
     expect(screen.getByRole('link', { name: 'Help translate another?' })).toHaveAttribute(
       'href',
       'https://github.com/fjlaubscher/depot'
+    );
+    expect(screen.getByRole('link', { name: 'Manage collections' })).toHaveAttribute(
+      'href',
+      '/collections'
+    );
+    expect(screen.getByRole('link', { name: 'Manage rosters' })).toHaveAttribute(
+      'href',
+      '/rosters'
     );
     expect(screen.queryByTestId('bookmarks-section')).not.toBeInTheDocument();
     expect(screen.queryByTestId('rosters-section')).not.toBeInTheDocument();
@@ -198,29 +218,39 @@ describe('Home', () => {
       }
     ];
     const view = render(<Home />, { wrapper: TestWrapper });
+    const sections = [
+      'collections-section',
+      'rosters-section',
+      'bookmarks-section',
+      'home-hero'
+    ].map((id) => screen.getByTestId(id));
+    for (let i = 1; i < sections.length; i++)
+      expect(
+        sections[i - 1].compareDocumentPosition(sections[i]) & Node.DOCUMENT_POSITION_FOLLOWING
+      ).toBeTruthy();
     expect(screen.getByTestId('app-layout')).toHaveAttribute(
       'data-title',
-      'muster - Offline Warhammer 40,000 Companion'
+      'Muster - Offline Warhammer 40,000 Companion'
     );
     expect(screen.getByLabelText('1 bookmark')).toHaveTextContent('1');
     expect(screen.getByRole('region', { name: '1 bookmark' })).toBeInTheDocument();
     expect(screen.getByTestId('roster-preview-card')).toHaveTextContent('1,234/2,000');
-    expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('READY · 0 PTS');
+    expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('0 PTS');
 
     await act(async () => {
       await i18n.changeLanguage('fr');
     });
     expect(screen.getByTestId('app-layout')).toHaveAttribute(
       'data-title',
-      'muster - Compagnon Warhammer 40,000 hors ligne'
+      'Muster - Compagnon Warhammer 40,000 hors ligne'
     );
-    expect(screen.getByTestId('home-hero')).toHaveTextContent('muster parle français');
+    expect(screen.getByTestId('home-hero')).toHaveTextContent('Muster parle français');
     expect(screen.getByTestId('home-hero')).toHaveTextContent('première contribution');
     expect(screen.getByRole('link', { name: 'Envie d’en traduire une autre ?' })).toHaveAttribute(
       'href',
       'https://github.com/fjlaubscher/depot'
     );
-    expect(screen.getByTestId('home-hero')).toHaveTextContent('11e édition');
+    expect(screen.getByTestId('mobile-brand')).toHaveTextContent('11e édition');
     expect(screen.getByTestId('rosters-section')).toHaveTextContent('Listes récentes');
     expect(screen.getByTestId('bookmark-card')).toHaveTextContent('My FactionFACTION');
     expect(screen.getByLabelText('1 favori')).toHaveTextContent('1');
@@ -229,7 +259,7 @@ describe('Home', () => {
     expect(screen.getByTestId('roster-preview-card').textContent).toContain('1 234/2 000');
     expect(screen.getByTestId('roster-preview-card')).toHaveTextContent('INVALIDE');
     expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('My Collection');
-    expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('PRÊTE · 0 PTS');
+    expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('0 PTS');
 
     mockUseBookmarks.bookmarks = [
       ...mockUseBookmarks.bookmarks,
@@ -237,6 +267,36 @@ describe('Home', () => {
     ];
     view.rerender(<Home />);
     expect(screen.getByLabelText('2 favoris')).toHaveTextContent('2');
+  });
+
+  it('keeps recent lists available when collections fail and retries only collections', () => {
+    mockUseCollections.error = 'error';
+    mockUseRosters.rosters = [createMockRoster({ name: 'Available list' })];
+    render(<Home />, { wrapper: TestWrapper });
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Could not load collections. Please try again.'
+    );
+    expect(screen.getByTestId('roster-preview-card')).toHaveTextContent('Available list');
+    fireEvent.click(screen.getByRole('button', { name: 'Try Again' }));
+    expect(mockUseCollections.refresh).toHaveBeenCalledTimes(1);
+    expect(mockUseRosters.refresh).not.toHaveBeenCalled();
+  });
+
+  it('shows only the three newest collections', () => {
+    mockUseCollections.collections = Array.from({ length: 4 }, (_, index) => ({
+      id: `c-${index}`,
+      name: `Collection ${index}`,
+      factionId: 'TYR',
+      items: [],
+      points: { current: 0 },
+      updatedAt: `2025-01-0${index + 1}T00:00:00.000Z`
+    }));
+    render(<Home />, { wrapper: TestWrapper });
+    const cards = screen.getAllByTestId('collection-preview-card');
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveTextContent('Collection 3');
+    expect(cards[2]).toHaveTextContent('Collection 1');
+    expect(screen.getByTestId('view-all-collections')).toHaveAttribute('href', '/collections');
   });
 
   it('uses the translated loading label', async () => {

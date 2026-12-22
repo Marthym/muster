@@ -49,10 +49,10 @@ const Tabs: FC<TabsProps> = ({
               onClick={() => handleTabClick(index)}
               data-testid={tabTestIdPrefix ? `${tabTestIdPrefix}-${slugify(tab)}` : undefined}
               className={cx(
-                'whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 flex-shrink-0 cursor-pointer',
+                'whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm transition-colors duration-200 flex-shrink-0 cursor-pointer focus-ring-primary',
                 activeTab === index
                   ? 'border-border-accent text-accent'
-                  : 'border-transparent text-subtle hover:text-foreground hover:border-border-subtle'
+                  : 'border-transparent text-muted hover:text-foreground hover:border-border-subtle'
               )}
               aria-current={activeTab === index ? 'page' : undefined}
             >

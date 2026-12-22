@@ -96,7 +96,7 @@
     "addError": "Could not add units to this collection."
   },
   "import": {
-    "invalid": "Not a muster collection export",
+    "invalid": "Not a Muster collection export",
     "readError": "Could not read or parse file",
     "failed": "Import failed",
     "error": "Could not import the selected files. Please try again.",

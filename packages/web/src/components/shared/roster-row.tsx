@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Shield } from 'lucide-react';
 import { Link } from '@/lib/navigation';
 import type { depot } from '@depot/core';
 
@@ -21,22 +22,24 @@ const RosterRow: FC<Props> = ({ roster, invalid }) => {
   return (
     <Link
       to={`/rosters/${roster.id}`}
-      className="surface-card flex items-center gap-2.5 px-3 py-2.5 transition-colors hover:border-border-accent"
+      data-faction={roster.faction?.slug ?? roster.factionSlug}
+      className="surface-card faction-card flex min-w-0 items-start gap-3 p-4 transition-colors duration-200 hover:border-border-accent focus-ring-primary"
       data-testid="roster-preview-card"
     >
+      <Shield aria-hidden="true" className="size-8 shrink-0 text-[var(--faction-accent)]" />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-1">
-          <span className="truncate text-[13.5px] leading-tight font-bold text-foreground">
+        <div className="flex flex-wrap items-center gap-1">
+          <span className="min-w-0 max-w-full break-words font-heading text-base leading-tight font-bold text-foreground">
             {roster.name}
           </span>
           {invalid && (
-            <span className="shrink-0 rounded-xs border border-danger-border bg-danger-surface px-1 py-0.5 font-mono text-[8.5px] font-bold text-danger-fg">
+            <span className="shrink-0 rounded-xs border border-danger-border bg-danger-surface px-1 py-0.5 text-xs font-bold text-danger-fg">
               {t('invalid')}
             </span>
           )}
         </div>
-        <div className="mt-0.5 truncate font-mono text-[10px] font-medium uppercase text-muted">
-          {[roster.faction?.name ?? roster.factionSlug, detachments[0]?.name]
+        <div className="mt-1 break-words text-xs font-medium text-muted">
+          {[roster.faction?.name || roster.factionSlug || roster.factionId, detachments[0]?.name]
             .filter(Boolean)
             .join(' · ')}
         </div>
@@ -49,9 +52,9 @@ const RosterRow: FC<Props> = ({ roster, invalid }) => {
           )}
         >
           {number.format(roster.points.current)}
-          <span className="text-subtle">/{number.format(roster.points.max)}</span>
+          <span className="text-muted">/{number.format(roster.points.max)}</span>
         </div>
-        <div className="mt-0.5 font-mono text-[9px] font-medium text-subtle">
+        <div className="mt-0.5 font-mono text-[9px] font-medium text-muted">
           {relativeTime(roster.updatedAt, t)}
         </div>
       </div>

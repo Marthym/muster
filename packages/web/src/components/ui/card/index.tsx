@@ -59,7 +59,7 @@ interface CardTitleProps extends HTMLAttributes<HTMLElement> {
 
 const CardTitle = ({ as: Component = 'h3', className, ...props }: CardTitleProps) => (
   <Component
-    className={cx('text-sm font-semibold leading-tight text-foreground', className)}
+    className={cx('font-heading text-sm font-semibold leading-tight text-foreground', className)}
     {...props}
   />
 );

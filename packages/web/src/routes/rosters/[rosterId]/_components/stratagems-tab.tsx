@@ -109,7 +109,7 @@ const StratagemsTab: React.FC<StratagemsTabProps> = ({
 
   const renderStratagemGrid = (stratagems: depot.Stratagem[], testId: string) => {
     if (stratagems.length === 0) {
-      return <p className="text-sm text-subtle">{t('pages.noCoreStratagems')}</p>;
+      return <p className="text-sm text-muted">{t('pages.noCoreStratagems')}</p>;
     }
 
     return (
@@ -159,7 +159,7 @@ const StratagemsTab: React.FC<StratagemsTabProps> = ({
         {detachmentStratagems.length > 0 ? (
           renderStratagemGrid(detachmentStratagems, 'detachment-stratagems-grid')
         ) : (
-          <p className="text-sm text-subtle">{t('pages.noRosterStratagems')}</p>
+          <p className="text-sm text-muted">{t('pages.noRosterStratagems')}</p>
         )}
       </RosterSection>
     </div>

@@ -39,9 +39,9 @@ const PillTabs = <T extends string>({
           role="tab"
           aria-selected={isActive}
           className={cx(
-            'flex items-center gap-2 rounded-sm border px-3 min-h-11 text-sm font-medium transition-colors',
+            'flex items-center gap-2 rounded-sm border px-3 min-h-11 text-sm font-medium transition-colors duration-200 focus-ring-primary',
             isActive
-              ? (tab.activeClassName ?? 'bg-surface-soft text-foreground border-border-strong')
+              ? (tab.activeClassName ?? 'bg-surface-accent text-accent border-border-accent')
               : 'border-transparent text-muted hover:text-foreground'
           )}
           onClick={() => onChange(tab.value)}
@@ -55,7 +55,7 @@ const PillTabs = <T extends string>({
                 ? 'text-current'
                 : isActive
                   ? 'text-accent'
-                  : 'text-subtle'
+                  : 'text-muted'
             )}
           >
             {tab.count}

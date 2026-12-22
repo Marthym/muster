@@ -96,7 +96,7 @@
     "addError": "Impossible d’ajouter des unités à cette collection."
   },
   "import": {
-    "invalid": "Ce fichier n’est pas un export de collection muster",
+    "invalid": "Ce fichier n’est pas un export de collection Muster",
     "readError": "Impossible de lire ou d’analyser le fichier",
     "failed": "Échec de l’import",
     "error": "Impossible d’importer les fichiers sélectionnés. Veuillez réessayer.",

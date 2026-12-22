@@ -183,7 +183,7 @@ const Settings = () => {
             <p role="status" data-testid="sync-status" className="text-sm text-body">
               {saving ? t('sync.saving') : t(`sync.${auth.status}`)}
             </p>
-            <p className="text-sm text-subtle">{t('sync.local')}</p>
+            <p className="text-sm text-muted">{t('sync.local')}</p>
             <RosterSyncStatus showAvailability />
             <InitialConflicts key={personal.scope?.generation} scope={personal.scope} />
             {personal.status === 'ready' && personal.scope?.accountId && (
@@ -193,7 +193,7 @@ const Settings = () => {
               />
             )}
             {auth.status === 'disabled' && !personal.scope?.accountId && (
-              <p className="text-sm text-subtle">{t('sync.kept')}</p>
+              <p className="text-sm text-muted">{t('sync.kept')}</p>
             )}
             {authProvider === 'google' && auth.status === 'connecting' && (
               <>
@@ -267,7 +267,7 @@ const Settings = () => {
           <SectionHeader title={t('offline.title')} />
 
           <div className="surface-card flex flex-col gap-3 p-3">
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1 lg:hidden">
               <AppVersion />
               <DataVersion />
             </div>
@@ -285,9 +285,9 @@ const Settings = () => {
                       key={`faction-${f.id}`}
                       className="flex items-center gap-2 text-sm text-body"
                     >
-                      <span className="size-1.5 shrink-0 rounded-full bg-accent-600 dark:bg-accent-500" />
+                      <span className="size-1.5 shrink-0 rounded-full bg-action-primary" />
                       <span className="truncate">{f.name}</span>
-                      <span className="ml-auto shrink-0 font-mono text-[10px] font-medium uppercase text-subtle">
+                      <span className="ml-auto shrink-0 font-mono text-[10px] font-medium uppercase text-muted">
                         {f.cachedDatasheets === 0
                           ? t('offline.factionOnly')
                           : t('offline.datasheetCount', { count: f.cachedDatasheets })}
@@ -298,10 +298,10 @@ const Settings = () => {
                 <Button variant="error" onClick={handleReset} size="sm" fullWidth>
                   {t('offline.clear')}
                 </Button>
-                <p className="text-xs text-subtle">{t('offline.description')}</p>
+                <p className="text-xs text-muted">{t('offline.description')}</p>
               </>
             ) : (
-              <p className="text-sm text-subtle">{t('offline.empty')}</p>
+              <p className="text-sm text-muted">{t('offline.empty')}</p>
             )}
           </div>
         </section>

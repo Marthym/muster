@@ -51,7 +51,7 @@ const FactionDetachments: React.FC<FactionDetachmentsProps> = ({ factionSlug, de
 
   if (detachments.length === 0) {
     return (
-      <div className="py-12 text-center text-subtle" data-testid="faction-detachments">
+      <div className="py-12 text-center text-muted" data-testid="faction-detachments">
         {t('noDetachments')}
       </div>
     );
@@ -101,7 +101,7 @@ const FactionDetachments: React.FC<FactionDetachmentsProps> = ({ factionSlug, de
       </Grid>
 
       {filtered.length === 0 ? (
-        <div className="py-12 text-center text-subtle">{t('noDetachmentsMatching')}</div>
+        <div className="py-12 text-center text-muted">{t('noDetachmentsMatching')}</div>
       ) : null}
     </div>
   );
@@ -134,7 +134,7 @@ export const DetachmentMeta: React.FC<{ detachment: depot.Detachment }> = ({ det
         </div>
       ) : null}
       {chapterDpLine ? (
-        <p className="text-xs text-subtle" data-testid="detachment-chapter-dp">
+        <p className="text-xs text-muted" data-testid="detachment-chapter-dp">
           {chapterDpLine}
         </p>
       ) : null}

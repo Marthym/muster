@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const APP_NAME = 'muster';
+const APP_NAME = 'Muster';
 
 export const formatDocumentTitle = (value?: string): string => {
   const trimmed = (value ?? '').trim();
@@ -9,7 +9,7 @@ export const formatDocumentTitle = (value?: string): string => {
   }
 
   const normalized = trimmed.toLowerCase();
-  return normalized.includes(APP_NAME) ? trimmed : `${trimmed} | ${APP_NAME}`;
+  return normalized.includes(APP_NAME.toLowerCase()) ? trimmed : `${trimmed} | ${APP_NAME}`;
 };
 
 /**

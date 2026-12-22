@@ -29,7 +29,7 @@ describe('InstallBanner', () => {
   it('shows the one-time install copy when Chrome has a deferred prompt', () => {
     render(<InstallBanner />);
     expect(screen.getByTestId('install-banner')).toBeInTheDocument();
-    expect(screen.getByText('Install muster')).toBeInTheDocument();
+    expect(screen.getByText('Install Muster')).toBeInTheDocument();
     expect(screen.getByText(/opens like an app/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Install' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Dismiss' })).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe('InstallBanner', () => {
     await act(async () => {
       await i18n.changeLanguage('fr');
     });
-    expect(screen.getByRole('region', { name: 'Installer' })).toHaveTextContent('Installer muster');
+    expect(screen.getByRole('region', { name: 'Installer' })).toHaveTextContent('Installer Muster');
     expect(screen.getByText(/écran d’accueil/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Installer' }));
     expect(promptInstall).toHaveBeenCalledOnce();

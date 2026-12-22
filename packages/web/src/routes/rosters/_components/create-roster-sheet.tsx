@@ -199,7 +199,7 @@ const CreateRosterForm: React.FC<Omit<Props, 'open'>> = ({ onClose, prefill }) =
       ) : factionSlug ? (
         <Field>
           <label className="block text-sm font-medium text-body">{t('form.detachment')}</label>
-          <div className="text-sm text-subtle italic">{t('form.noDetachments')}</div>
+          <div className="text-sm text-muted italic">{t('form.noDetachments')}</div>
         </Field>
       ) : null}
 

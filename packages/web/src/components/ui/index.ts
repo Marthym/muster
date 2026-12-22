@@ -25,3 +25,4 @@ export { Tag, TagGroup, TagSection } from './tag';
 export { default as Toast } from './toast';
 export { default as ToastContainer } from './toast-container';
 export { default as ToggleSwitch } from './toggle-switch';
+export { default as ProgressBar } from './progress-bar';

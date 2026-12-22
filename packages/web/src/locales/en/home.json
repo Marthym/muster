@@ -2,14 +2,13 @@
   "bookmarks": "Bookmarks",
   "bookmarkCount_one": "{{count, number}} bookmark",
   "bookmarkCount_other": "{{count, number}} bookmarks",
-  "documentTitle": "muster - Offline Warhammer 40,000 Companion",
+  "documentTitle": "Muster - Offline Warhammer 40,000 Companion",
   "hero": {
-    "edition": "// Now in 11th edition",
-    "title": "muster now speaks French",
-    "description": "More languages, French first. Thanks to @Marthym (PR #79), muster's first community contribution. <repo>Help translate another?</repo>"
+    "title": "Muster now speaks French",
+    "description": "More languages, French first. Thanks to @Marthym (PR #79), Muster's first community contribution. <repo>Help translate another?</repo>"
   },
   "recentRosters": "Recent rosters",
-  "collections": "Collections",
+  "collections": "My collections",
   "rosterCount_one": "{{count, number}} roster",
   "rosterCount_other": "{{count, number}} rosters",
   "collectionCount_one": "{{count, number}} collection",
@@ -30,7 +29,12 @@
     "day_one": "EDITED {{count, number}}D AGO",
     "day_other": "EDITED {{count, number}}D AGO"
   },
-  "readyPercent": "{{percent, number(style: percent)}}",
-  "collectionReady": "READY · {{points, number}} PTS",
-  "installDescription": "Add it to your home screen and muster opens like an app — full screen, no address bar, and every faction you've downloaded still opens with no signal at the table."
+  "installDescription": "Add it to your home screen and Muster opens like an app — full screen, no address bar, and every faction you've downloaded still opens with no signal at the table.",
+  "overview": "Overview",
+  "news": "News",
+  "edition": "11th edition",
+  "manageCollections": "Manage collections",
+  "manageRosters": "Manage rosters",
+  "bookmarksLoadError": "Could not load bookmarks. Please try again.",
+  "collectionPoints": "{{points, number}} PTS"
 }

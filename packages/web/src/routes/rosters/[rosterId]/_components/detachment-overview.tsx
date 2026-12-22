@@ -38,7 +38,7 @@ const DetachmentTab: React.FC<DetachmentTabProps> = ({
   }, [rosterEnhancements, units]);
 
   const renderEmpty = (label: 'abilities' | 'stratagems') => (
-    <p className="text-sm text-subtle">
+    <p className="text-sm text-muted">
       {t(label === 'abilities' ? 'pages.noAbilities' : 'pages.noStratagems')}
     </p>
   );
@@ -89,7 +89,7 @@ const DetachmentTab: React.FC<DetachmentTabProps> = ({
               >
                 <EnhancementCard enhancement={enhancement} />
                 {unitName ? (
-                  <span className="text-xs text-subtle">
+                  <span className="text-xs text-muted">
                     {t('pages.assignedTo', { name: unitName })}
                   </span>
                 ) : null}

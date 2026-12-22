@@ -12,14 +12,14 @@ test('browses French catalogue and profiles on mobile and desktop, preserving so
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
 
   await page.goto('/factions');
-  await expect(page).toHaveTitle('Consulter les règles | muster');
+  await expect(page).toHaveTitle('Consulter les règles | Muster');
   await expect(page.getByTestId('faction-search')).toHaveAccessibleName('Rechercher des factions');
   await page.getByTestId('faction-search').fill('absent-faction');
   await expect(page.getByText('Aucune faction ne correspond à « absent-faction »')).toBeVisible();
   await page.getByTestId('faction-search-clear').click();
   await page.locator('a[href="/faction/astra-militarum"]').click();
   await expect(page).toHaveURL(/\/faction\/astra-militarum$/);
-  await expect(page).toHaveTitle('Astra Militarum - Présentation de la faction | muster');
+  await expect(page).toHaveTitle('Astra Militarum - Présentation de la faction | Muster');
   await expect(page.getByTestId('faction-tab-datasheets')).toContainText('Fiches techniques');
   await page.getByTestId('datasheet-search').fill('Cadian Heavy Weapons Squad');
   await page.locator('a[href$="/datasheet/cadian-heavy-weapons-squad"]').click();

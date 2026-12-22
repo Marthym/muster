@@ -25,7 +25,7 @@ const WargearSection: React.FC<WargearSectionProps> = ({
       data-testid={dataTestId ?? `${title.toLowerCase().replace(/\s+/g, '-')}-wargear-section`}
     >
       {/* Subordinate to the `// WARGEAR` rule above it, so it stays a quiet label. */}
-      <h4 className="font-mono text-[9.5px] font-medium uppercase tracking-wide text-subtle">
+      <h4 className="font-mono text-[9.5px] font-medium uppercase tracking-wide text-muted">
         {title}
       </h4>
       <div className="flex flex-wrap gap-2">

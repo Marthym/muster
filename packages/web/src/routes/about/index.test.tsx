@@ -14,10 +14,10 @@ it('translates the mounted page and title while preserving attribution and links
       <About />
     </TestWrapper>
   );
-  expect(screen.getByRole('heading', { name: 'About muster' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'About Muster' })).toBeInTheDocument();
   await act(() => i18n.changeLanguage('fr'));
-  expect(screen.getByRole('heading', { name: 'À propos de muster' })).toBeInTheDocument();
-  expect(document.title).toBe('À propos de muster');
+  expect(screen.getByRole('heading', { name: 'À propos de Muster' })).toBeInTheDocument();
+  expect(document.title).toBe('À propos de Muster');
   expect(screen.getByText(/Je suis Francois/)).toHaveTextContent(
     'Catachan Jungle Fighters Battle Force'
   );

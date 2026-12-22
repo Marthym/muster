@@ -24,8 +24,8 @@ describe('SelectionSummary', () => {
     );
 
     const chip = screen.getByRole('button', { name: /Review Selection/i });
-    expect(chip.className).toMatch(/bg-accent-600/);
-    expect(chip.className).toMatch(/text-accent-ink/);
+    expect(chip.className).toMatch(/bg-action-primary/);
+    expect(chip.className).toMatch(/text-action-ink/);
     expect(chip.className).not.toMatch(/bg-surface-base/);
     expect(chip).toHaveTextContent('3 units • 240 pts');
     expect(chip.querySelector('.text-muted')).toBeNull();

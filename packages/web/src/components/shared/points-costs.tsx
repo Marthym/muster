@@ -30,7 +30,7 @@ export const PointsCosts: FC<PointsCostsProps> = ({
       {groups.map((group) => (
         <div key={group.section || 'default'} className="flex flex-col gap-1">
           {group.section ? (
-            <span className="text-xs font-semibold uppercase tracking-wide text-subtle">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted">
               {group.section}
             </span>
           ) : null}

@@ -29,9 +29,9 @@ const ThemePicker = ({ value, onChange }: Props) => {
           onClick={() => onChange(option)}
           data-testid={`theme-${option}`}
           className={cx(
-            'min-h-11 flex-1 rounded-xs border px-2.5 text-[11px] font-bold capitalize transition-colors',
+            'min-h-11 flex-1 rounded-xs border px-2.5 text-[11px] font-bold capitalize transition-colors duration-200 focus-ring-primary',
             value === option
-              ? 'border-border-strong bg-surface-soft text-foreground'
+              ? 'border-border-accent bg-surface-accent text-accent'
               : 'border-transparent text-muted hover:text-foreground'
           )}
         >

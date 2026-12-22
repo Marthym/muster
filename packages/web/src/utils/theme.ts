@@ -15,6 +15,10 @@ export const applyTheme = (theme: depot.Theme) => {
 
   document.documentElement.classList.toggle('dark', isDark);
 
+  const meta = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+  const color = isDark ? meta?.dataset.dark : meta?.dataset.light;
+  if (meta && color) meta.content = color;
+
   try {
     localStorage.setItem(THEME_STORAGE_KEY, theme);
   } catch {

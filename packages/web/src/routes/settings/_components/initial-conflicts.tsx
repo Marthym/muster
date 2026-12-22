@@ -124,7 +124,7 @@ export default function InitialConflicts({ scope }: { scope: PersonalScope | nul
 
   return (
     <>
-      <p ref={fallback} tabIndex={-1} className="text-sm text-subtle">
+      <p ref={fallback} tabIndex={-1} className="text-sm text-muted">
         {t('reconciliation.editingPaused')}
       </p>
       {(status === 'error' || loadError) && (

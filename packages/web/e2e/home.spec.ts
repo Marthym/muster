@@ -4,7 +4,7 @@ test.describe('Home', () => {
   test('shows the hero when no local data', async ({ page }) => {
     await page.goto('/');
 
-    await expect(page.getByTestId('home-hero')).toContainText('muster now speaks French');
+    await expect(page.getByTestId('home-hero')).toContainText('Muster now speaks French');
     await expect(page.getByTestId('home-hero')).toContainText('@Marthym');
     await expect(page.getByTestId('bookmarks-section')).toHaveCount(0);
     await expect(page.getByTestId('rosters-section')).toHaveCount(0);
@@ -19,7 +19,10 @@ test.describe('Home', () => {
   test('the bottom bar navigates to armies', async ({ page }) => {
     await page.goto('/');
 
-    await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Armies' }).click();
+    await page
+      .getByRole('navigation', { name: 'Primary' })
+      .getByRole('link', { name: 'Armies' })
+      .click();
     await expect(page).toHaveURL(/\/armies$/);
   });
 });

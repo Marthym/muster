@@ -116,7 +116,7 @@
     "cacheError": "Impossible de vider le cache hors ligne."
   },
   "install": {
-    "title": "Installer muster",
+    "title": "Installer Muster",
     "action": "Installer",
     "dismiss": "Masquer"
   },

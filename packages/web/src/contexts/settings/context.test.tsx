@@ -93,9 +93,14 @@ describe('SettingsProvider', () => {
     ['dark', true],
     ['light', false]
   ] as const)(
-    'applies the %s theme as a root class and mirrors it to localStorage',
+    'applies the %s theme to the root, browser chrome and localStorage',
     async (theme, expectDark) => {
       mockOfflineStorage.getSettings.mockResolvedValue({ ...mockSettings, theme });
+      const meta = document.createElement('meta');
+      meta.name = 'theme-color';
+      meta.dataset.dark = '#0B1017';
+      meta.dataset.light = '#F6F8FA';
+      document.head.append(meta);
       render(
         <SettingsProvider>
           <TestComponent />
@@ -104,7 +109,9 @@ describe('SettingsProvider', () => {
       await waitFor(() => {
         expect(document.documentElement.classList.contains('dark')).toBe(expectDark);
         expect(localStorage.getItem('depot-theme')).toBe(theme);
+        expect(meta.content).toBe(expectDark ? '#0B1017' : '#F6F8FA');
       });
+      meta.remove();
     }
   );
 

@@ -220,7 +220,7 @@ const ListsPanel: React.FC<Props> = ({ children }) => {
       ) : (
         <div
           data-testid="rosters-grid"
-          className="grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-3"
+          className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
         >
           {rosters.map((roster) => {
             const detachments = getRosterDetachments(roster);
@@ -232,8 +232,9 @@ const ListsPanel: React.FC<Props> = ({ children }) => {
               <LibraryCard
                 key={roster.id}
                 name={roster.name}
+                factionSlug={roster.faction?.slug ?? roster.factionSlug}
                 meta={[
-                  roster.faction?.name,
+                  roster.faction?.name || roster.factionSlug || roster.factionId,
                   collectionName,
                   detachments.map((d) => d.name).join(', '),
                   t('units.count', { count: roster.units.length })
@@ -247,7 +248,7 @@ const ListsPanel: React.FC<Props> = ({ children }) => {
                     }
                   >
                     {roster.points.current}
-                    <span className="text-subtle">/{roster.points.max}</span>
+                    <span className="text-muted">/{roster.points.max}</span>
                   </span>
                 }
                 pointsCaption={t(invalid ? 'units.invalidCaption' : 'units.pointsCaption')}

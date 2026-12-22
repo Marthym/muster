@@ -66,7 +66,7 @@ describe('AppLayout', () => {
   it('does not render a crumbs bar on Home', () => {
     render(
       <TestWrapper>
-        <AppLayout title="muster - Offline Warhammer 40,000 Companion">
+        <AppLayout title="Muster - Offline Warhammer 40,000 Companion">
           <p>home</p>
         </AppLayout>
       </TestWrapper>
@@ -279,8 +279,35 @@ describe('AppLayout', () => {
     const rules = screen.getByRole('link', { name: 'Rules' });
     expect(rules).toHaveClass('border-border-accent');
     expect(rules).toHaveClass('text-accent');
+    expect(rules).toHaveAttribute('aria-current', 'page');
     const armies = screen.getByRole('link', { name: 'Armies' });
     expect(armies).not.toHaveClass('border-border-accent');
     expect(armies).not.toHaveClass('text-accent');
+    expect(armies).not.toHaveAttribute('aria-current');
+  });
+
+  it.each(['/collections/one', '/rosters/one'])('marks Armies current for %s', (path) => {
+    media.desktop = true;
+    render(
+      <TestWrapper initialEntries={[path]}>
+        <AppLayout title="Army" back={{ to: '/armies', label: 'Back' }}>
+          content
+        </AppLayout>
+      </TestWrapper>
+    );
+    expect(screen.getByRole('link', { name: 'Armies' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.getByRole('link', { name: 'Rules' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('renders desktop context on a root page without a heading', () => {
+    media.desktop = true;
+    render(
+      <TestWrapper>
+        <AppLayout title="Home" desktopContext="11th edition">
+          content
+        </AppLayout>
+      </TestWrapper>
+    );
+    expect(screen.getByTestId('desktop-top-bar')).toHaveTextContent('11th edition');
   });
 });

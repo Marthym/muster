@@ -78,7 +78,7 @@ describe('Settings language', () => {
     await screen.findByRole('combobox', { name: 'Langue de l’interface' });
     expect(within(select).getByRole('option', { name: 'Système' })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe('fr');
-    await waitFor(() => expect(document.title).toBe('Paramètres et préférences | muster'));
+    await waitFor(() => expect(document.title).toBe('Paramètres et préférences | Muster'));
     expect(screen.getByRole('heading', { name: 'Paramètres' })).toBeInTheDocument();
     expect(screen.getByRole('radiogroup', { name: 'Thème' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Sombre' })).toHaveAttribute('aria-checked', 'true');
@@ -99,7 +99,7 @@ describe('Settings language', () => {
     await screen.findByRole('combobox', { name: 'Interface language' });
     expect(document.documentElement.lang).toBe('en');
     expect(stored?.language).toBe('en');
-    await waitFor(() => expect(document.title).toBe('Settings & Preferences | muster'));
+    await waitFor(() => expect(document.title).toBe('Settings & Preferences | Muster'));
   });
 
   it('restores the selected language after remounting the route and providers', async () => {

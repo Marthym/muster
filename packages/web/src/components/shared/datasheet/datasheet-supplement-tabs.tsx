@@ -61,7 +61,7 @@ export const DatasheetSupplementTabs: FC<DatasheetSupplementTabsProps> = ({
               data-testid={`supplement-tab-${tab.value}`}
               data-supplement-key={isNeutral ? undefined : tab.value}
               className={cx(
-                'flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm border px-4 min-h-11 text-sm font-medium transition-colors',
+                'flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-sm border px-4 min-h-11 text-sm font-medium transition-colors duration-200 focus-ring-primary',
                 isActive ? activeClass : inactiveClass
               )}
             >
@@ -76,7 +76,7 @@ export const DatasheetSupplementTabs: FC<DatasheetSupplementTabsProps> = ({
                 className={cx(
                   'inline-flex items-center justify-center rounded-xs px-1.5 py-0.5 font-mono text-xs font-bold',
                   isActive
-                    ? 'bg-white/20 text-current border border-white/30'
+                    ? 'bg-surface-elevated text-foreground border border-border-subtle'
                     : 'bg-surface-muted text-muted border border-transparent'
                 )}
               >
