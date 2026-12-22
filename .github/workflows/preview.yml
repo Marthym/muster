@@ -48,9 +48,10 @@ jobs:
           restore-keys: |
             wahapedia-
 
-      - name: Build core, CLI, data and web app
+      - name: Build core, sync, CLI, data and web app
         run: |
           pnpm --filter @depot/core build
+          pnpm --filter @depot/sync build
           pnpm --filter @depot/cli build
           pnpm --filter @depot/cli start
           node scripts/copy-data.mjs

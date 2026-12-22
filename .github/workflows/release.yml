@@ -95,14 +95,17 @@ jobs:
           echo "VITE_SENTRY_RELEASE=${TAG}" >> $GITHUB_ENV
           echo "VITE_APP_VERSION=${TAG#v}" >> $GITHUB_ENV
 
-      - name: Build core, CLI, data and web app
+      - name: Build core, sync, CLI, data and web app
         run: |
           pnpm --filter @depot/core build
+          pnpm --filter @depot/sync build
           pnpm --filter @depot/cli build
           pnpm --filter @depot/cli start
           node scripts/copy-data.mjs
           pnpm --filter @depot/web build
         env:
+          VITE_SYNC_AUTH_PROVIDER: ${{ vars.VITE_SYNC_AUTH_PROVIDER }}
+          VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
           VITE_SENTRY_DSN: ${{ secrets.VITE_SENTRY_DSN }}
           VITE_SENTRY_ENVIRONMENT: ${{ secrets.VITE_SENTRY_ENVIRONMENT }}
           VITE_SENTRY_AUTH_TOKEN: ${{ secrets.VITE_SENTRY_AUTH_TOKEN }}

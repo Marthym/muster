@@ -37,6 +37,9 @@ Créer `.env.local` à la racine à partir de l’exemple, puis lancer :
 cp compose/pages.env.example .env.local
 pnpm dev:wrangler
 ```
+Ajouter `SYNC_ALLOWED_ORIGIN=http://localhost:8788` à une configuration locale existante.
+Pour la production, voir le [guide de déploiement](SYNC-DEPLOYMENT.md).
+
 
 La commande construit core, sync et web, puis sert Muster et son API sur
 `http://localhost:8788`. `npm run dev:wrangler` lance le même script (pnpm reste requis).
