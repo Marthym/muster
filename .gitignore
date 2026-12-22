@@ -34,3 +34,6 @@ playwright/.auth/
 test-results/
 .dev.vars
 docs
+!/docs/
+/docs/*
+!/docs/knowledge/
