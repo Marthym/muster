@@ -5,6 +5,7 @@ export default defineConfig({
     ...minimal2023Preset,
     transparent: {
       ...minimal2023Preset.transparent,
+      favicons: [],
       resizeOptions: {
         background: '#ff6900',
         fit: 'contain'
@@ -26,5 +27,5 @@ export default defineConfig({
       }
     }
   },
-  images: ['public/depot.svg']
+  images: ['public/muster-icon.svg']
 })

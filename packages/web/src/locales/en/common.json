@@ -116,7 +116,7 @@
     "cacheError": "Failed to clear the offline cache."
   },
   "install": {
-    "title": "Install depot",
+    "title": "Install muster",
     "action": "Install",
     "dismiss": "Dismiss"
   },

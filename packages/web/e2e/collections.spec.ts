@@ -56,7 +56,7 @@ test('French collection survives editing, filtering, reload and mobile layout', 
   await page.getByLabel('Interface language').selectOption('fr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   const { url, id } = await createPopulatedCollection(page, true);
-  await expect(page).toHaveTitle('Mes Tyranides - Suivi de collection | depot');
+  await expect(page).toHaveTitle('Mes Tyranides - Suivi de collection | muster');
   const before = await readCollection(page, id);
   await page.getByTestId('collection-unit-card').click();
   await page.getByLabel('État de montage').selectOption('battle-ready');

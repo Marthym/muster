@@ -12,7 +12,7 @@ const AppVersion: FC<Props> = ({ className }) => (
     className={cx('font-mono text-[9.5px] font-medium uppercase text-hint', className)}
     data-testid="app-version"
   >
-    depot · {APP_VERSION}
+    muster · {APP_VERSION}
   </p>
 );
 

@@ -2,10 +2,10 @@
   "bookmarks": "Favoris",
   "bookmarkCount_one": "{{count, number}} favori",
   "bookmarkCount_other": "{{count, number}} favoris",
-  "documentTitle": "depot - Compagnon Warhammer 40,000 hors ligne",
+  "documentTitle": "muster - Compagnon Warhammer 40,000 hors ligne",
   "hero": {
     "edition": "// Maintenant en 11e édition",
-    "title": "depot parle français",
+    "title": "muster parle français",
     "description": "Plusieurs langues, le français en premier. Merci à @Marthym (PR #79), première contribution communautaire. <repo>Envie d’en traduire une autre ?</repo>"
   },
   "recentRosters": "Listes récentes",
@@ -32,5 +32,5 @@
   },
   "readyPercent": "{{percent, number(style: percent)}}",
   "collectionReady": "PRÊTE · {{points, number}} PTS",
-  "installDescription": "Ajoutez depot à votre écran d’accueil pour l’ouvrir comme une application : en plein écran, sans barre d’adresse. Toutes les factions téléchargées restent accessibles sans réseau à la table de jeu."
+  "installDescription": "Ajoutez muster à votre écran d’accueil pour l’ouvrir comme une application : en plein écran, sans barre d’adresse. Toutes les factions téléchargées restent accessibles sans réseau à la table de jeu."
 }

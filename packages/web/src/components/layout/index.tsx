@@ -51,7 +51,7 @@ const Brand = () => (
     <span className="grid place-items-center size-6 rounded-xs bg-accent-600 dark:bg-accent-500 text-white">
       <Logo />
     </span>
-    <span className="text-base font-bold text-foreground">depot</span>
+    <span className="text-base font-bold text-foreground">muster</span>
   </Link>
 );
 

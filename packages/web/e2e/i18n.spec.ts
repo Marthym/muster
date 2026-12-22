@@ -160,7 +160,7 @@ test('refreshes an outdated cached hero translation without clearing browser sto
   expect(seeded).toBe(true);
 
   await page.goto('/');
-  await expect(page.getByTestId('home-hero')).toContainText('depot parle français');
+  await expect(page.getByTestId('home-hero')).toContainText('muster parle français');
   expect(
     await page.evaluate(async () => {
       const cache = await caches.open('depot-translations');
@@ -169,7 +169,7 @@ test('refreshes an outdated cached hero translation without clearing browser sto
       );
       return resources.find((data) => data.bookmarks === 'Favoris')?.hero.title;
     })
-  ).toBe('depot parle français');
+  ).toBe('muster parle français');
 });
 
 test('keeps French home and settings readable on narrow mobile screens', async ({
@@ -178,7 +178,7 @@ test('keeps French home and settings readable on narrow mobile screens', async (
   const { rosterName } = await createRoster(page);
   await page.goto('/settings');
   await page.getByLabel('Interface language').selectOption('fr');
-  await expect(page).toHaveTitle('Paramètres et préférences | depot');
+  await expect(page).toHaveTitle('Paramètres et préférences | muster');
   await expect(page.getByRole('radio', { name: 'Système', exact: true })).toHaveAttribute(
     'aria-checked',
     'true'
@@ -204,8 +204,8 @@ test('keeps French home and settings readable on narrow mobile screens', async (
 
   await page.getByRole('link', { name: 'Accueil', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page).toHaveTitle('depot - Compagnon Warhammer 40,000 hors ligne');
-  await expect(page.getByTestId('home-hero')).toContainText('depot parle français');
+  await expect(page).toHaveTitle('muster - Compagnon Warhammer 40,000 hors ligne');
+  await expect(page.getByTestId('home-hero')).toContainText('muster parle français');
   await expect(page.getByTestId('roster-preview-card')).toContainText(rosterName);
   await expect(page.getByTestId('roster-preview-card')).toContainText('MODIFIÉE À L’INSTANT');
   await expect(page.getByTestId('rosters-section')).toContainText('Listes récentes');
@@ -267,7 +267,7 @@ test('reloads in French offline with a production service worker', async ({ page
   await expect(page.getByTestId('offline-banner')).toContainText('Hors ligne');
   await expect(page.getByRole('link', { name: 'Règles', exact: true })).toBeVisible();
   for (const [path, title] of [
-    ['/about', 'À propos de depot'],
+    ['/about', 'À propos de muster'],
     ['/privacy', 'Politique de confidentialité'],
     ['/missing-page', 'Page introuvable']
   ]) {
@@ -283,7 +283,7 @@ test('reloads in French offline with a production service worker', async ({ page
   await page.reload();
   await expect(page.getByLabel('Interface language')).toHaveValue('en');
   for (const [path, title] of [
-    ['/about', 'About depot'],
+    ['/about', 'About muster'],
     ['/privacy', 'Privacy Policy'],
     ['/missing-page', 'Page Not Found']
   ]) {

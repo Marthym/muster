@@ -203,7 +203,7 @@
     "duplicateFailed": "Échec de la duplication",
     "duplicateError": "Impossible de dupliquer la liste. Veuillez réessayer.",
     "importFailed": "Échec de l’import",
-    "invalidImport": "Ce fichier ne semble pas être un export de liste depot.",
+    "invalidImport": "Ce fichier ne semble pas être un export de liste muster.",
     "imported": "Liste importée",
     "importedMessage": "« {{name}} » importée.",
     "importError": "Impossible d’importer cette liste. Vérifiez le fichier et réessayez.",

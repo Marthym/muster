@@ -28,7 +28,7 @@ test('translates secondary pages and recovery actions in French at mobile widths
   await page.goto('/settings');
   await page.setViewportSize({ width: 320, height: 844 });
   for (const [path, title] of [
-    ['/about', 'About depot'],
+    ['/about', 'About muster'],
     ['/privacy', 'Privacy Policy'],
     ['/unknown-route', 'Page Not Found']
   ]) {
@@ -43,7 +43,7 @@ test('translates secondary pages and recovery actions in French at mobile widths
   for (const width of [320, 390]) {
     await page.setViewportSize({ width, height: 844 });
     for (const [path, title] of [
-      ['/about', 'À propos de depot'],
+      ['/about', 'À propos de muster'],
       ['/privacy', 'Politique de confidentialité'],
       ['/unknown-route', 'Page introuvable']
     ]) {

@@ -30,15 +30,16 @@ export default defineConfig(({ mode }) => {
       },
       includeAssets: [
         'favicon.ico',
+        'muster-icon.svg',
         'apple-touch-icon-180x180.png',
         'mask-icon.svg',
         'images/depot-hero.jpg'
       ],
       manifest: {
-        name: 'depot',
-        short_name: 'depot',
+        name: 'muster',
+        short_name: 'muster',
         description:
-          'depot is a free and open-source Warhammer: 40,000 companion app powered by Wahapedia!',
+          'muster is a free and open-source Warhammer: 40,000 companion app powered by Wahapedia!',
         theme_color: '#ff6900',
         background_color: '#ff6900',
         display: 'standalone',

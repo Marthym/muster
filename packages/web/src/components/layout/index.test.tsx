@@ -66,7 +66,7 @@ describe('AppLayout', () => {
   it('does not render a crumbs bar on Home', () => {
     render(
       <TestWrapper>
-        <AppLayout title="depot - Offline Warhammer 40,000 Companion">
+        <AppLayout title="muster - Offline Warhammer 40,000 Companion">
           <p>home</p>
         </AppLayout>
       </TestWrapper>

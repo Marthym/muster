@@ -2,11 +2,11 @@
   "bookmarks": "Bookmarks",
   "bookmarkCount_one": "{{count, number}} bookmark",
   "bookmarkCount_other": "{{count, number}} bookmarks",
-  "documentTitle": "depot - Offline Warhammer 40,000 Companion",
+  "documentTitle": "muster - Offline Warhammer 40,000 Companion",
   "hero": {
     "edition": "// Now in 11th edition",
-    "title": "depot now speaks French",
-    "description": "More languages, French first. Thanks to @Marthym (PR #79), depot's first community contribution. <repo>Help translate another?</repo>"
+    "title": "muster now speaks French",
+    "description": "More languages, French first. Thanks to @Marthym (PR #79), muster's first community contribution. <repo>Help translate another?</repo>"
   },
   "recentRosters": "Recent rosters",
   "collections": "Collections",
@@ -32,5 +32,5 @@
   },
   "readyPercent": "{{percent, number(style: percent)}}",
   "collectionReady": "READY · {{points, number}} PTS",
-  "installDescription": "Add it to your home screen and depot opens like an app — full screen, no address bar, and every faction you've downloaded still opens with no signal at the table."
+  "installDescription": "Add it to your home screen and muster opens like an app — full screen, no address bar, and every faction you've downloaded still opens with no signal at the table."
 }

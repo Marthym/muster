@@ -38,7 +38,7 @@ const Home: React.FC = () => {
           <span className="grid size-6 place-items-center rounded-xs bg-accent-600 text-white dark:bg-accent-500">
             <Logo />
           </span>
-          <span className="text-[17px] leading-none font-bold text-foreground">depot</span>
+          <span className="text-[17px] leading-none font-bold text-foreground">muster</span>
         </div>
 
         <Hero />

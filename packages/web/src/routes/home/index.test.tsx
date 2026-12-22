@@ -98,7 +98,7 @@ describe('Home', () => {
       </TestWrapper>
     );
 
-    expect(screen.getByTestId('home-hero')).toHaveTextContent('depot now speaks French');
+    expect(screen.getByTestId('home-hero')).toHaveTextContent('muster now speaks French');
     expect(screen.getByTestId('home-hero')).toHaveTextContent('@Marthym');
     expect(screen.getByRole('link', { name: 'Help translate another?' })).toHaveAttribute(
       'href',
@@ -200,7 +200,7 @@ describe('Home', () => {
     const view = render(<Home />, { wrapper: TestWrapper });
     expect(screen.getByTestId('app-layout')).toHaveAttribute(
       'data-title',
-      'depot - Offline Warhammer 40,000 Companion'
+      'muster - Offline Warhammer 40,000 Companion'
     );
     expect(screen.getByLabelText('1 bookmark')).toHaveTextContent('1');
     expect(screen.getByRole('region', { name: '1 bookmark' })).toBeInTheDocument();
@@ -212,9 +212,9 @@ describe('Home', () => {
     });
     expect(screen.getByTestId('app-layout')).toHaveAttribute(
       'data-title',
-      'depot - Compagnon Warhammer 40,000 hors ligne'
+      'muster - Compagnon Warhammer 40,000 hors ligne'
     );
-    expect(screen.getByTestId('home-hero')).toHaveTextContent('depot parle français');
+    expect(screen.getByTestId('home-hero')).toHaveTextContent('muster parle français');
     expect(screen.getByTestId('home-hero')).toHaveTextContent('première contribution');
     expect(screen.getByRole('link', { name: 'Envie d’en traduire une autre ?' })).toHaveAttribute(
       'href',

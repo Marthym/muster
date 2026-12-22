@@ -18,7 +18,7 @@ it('translates the mounted error page, document title and working recovery actio
   expect(screen.getByRole('heading', { name: 'Page Not Found' })).toBeInTheDocument();
   await act(() => i18n.changeLanguage('fr'));
   expect(screen.getByRole('heading', { name: 'Page introuvable' })).toBeInTheDocument();
-  expect(document.title).toBe('Page introuvable | depot');
+  expect(document.title).toBe('Page introuvable | muster');
   expect(screen.getByText(/déplacée, supprimée ou n’existe pas/)).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Retour à l’accueil' })).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Revenir en arrière' }));

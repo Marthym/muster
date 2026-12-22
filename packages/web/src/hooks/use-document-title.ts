@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const APP_NAME = 'depot';
+const APP_NAME = 'muster';
 
 export const formatDocumentTitle = (value?: string): string => {
   const trimmed = (value ?? '').trim();
