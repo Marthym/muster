@@ -73,7 +73,7 @@ const CollectionUnitCard: React.FC<CollectionUnitCardProps> = ({
         aria-label={t(isExpanded ? 'units.collapse' : 'units.expand')}
         variant="ghost"
         size="sm"
-        className="text-subtle hover:text-foreground"
+        className="text-muted hover:text-foreground"
         data-testid="collection-unit-toggle-details"
       >
         {isExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}

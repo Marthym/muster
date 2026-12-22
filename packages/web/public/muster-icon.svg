@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="Muster">
+  <title>Muster</title>
+  <path fill="#62E1DD" fill-rule="evenodd" d="M32 4 55 13 55 32 49 45 32 59 15 45 9 32 9 13Z M17 30 23 24 30 31 42 19 48 25 30 43Z"/>
+  <path fill="none" stroke="#24676B" stroke-width="2.5" stroke-linejoin="round" d="M32 4 55 13 55 32 49 45 32 59 15 45 9 32 9 13Z"/>
+</svg>

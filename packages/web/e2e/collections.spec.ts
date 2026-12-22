@@ -56,10 +56,12 @@ test('French collection survives editing, filtering, reload and mobile layout', 
   await page.getByLabel('Interface language').selectOption('fr');
   await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
   const { url, id } = await createPopulatedCollection(page, true);
-  await expect(page).toHaveTitle('Mes Tyranides - Suivi de collection | depot');
+  await expect(page).toHaveTitle('Mes Tyranides - Suivi de collection | Muster');
   const before = await readCollection(page, id);
   await page.getByTestId('collection-unit-card').click();
-  await page.getByLabel('État de montage').selectOption('battle-ready');
+  await page
+    .getByRole('combobox', { name: 'État de montage', exact: true })
+    .selectOption('battle-ready');
   await page.getByTestId('save-button').click();
   await expect(page).toHaveURL(/#collection-unit-/);
   await page.getByTestId('collection-state-filter-battle-ready').click();
@@ -74,7 +76,9 @@ test('French collection survives editing, filtering, reload and mobile layout', 
   ).toBe('battle-ready');
   expect((await readCollection(page, id)).points).toEqual(before.points);
   await page.getByTestId('collection-unit-card').click();
-  await page.getByLabel('État de montage').selectOption('parade-ready');
+  await page
+    .getByRole('combobox', { name: 'État de montage', exact: true })
+    .selectOption('parade-ready');
   await page.getByTestId('save-button').click();
   await page.getByTestId('collection-state-filter-parade-ready').click();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -95,7 +99,9 @@ for (const form of ['unit', 'roster'] as const) {
     const before = await readCollection(page, id);
     if (form === 'unit') {
       await page.getByTestId('collection-unit-card').click();
-      await page.getByLabel('Build state').selectOption('parade-ready');
+      await page
+        .getByRole('combobox', { name: 'Build state', exact: true })
+        .selectOption('parade-ready');
       await page.locator('[data-testid^="wargear-pill-"]').first().click();
     } else {
       await page.getByTestId('create-roster-from-collection-button').click();
@@ -134,7 +140,9 @@ for (const form of ['unit', 'roster'] as const) {
     await request;
     release();
     if (form === 'unit') {
-      await expect(page.getByLabel('État de montage')).toHaveValue('parade-ready');
+      await expect(
+        page.getByRole('combobox', { name: 'État de montage', exact: true })
+      ).toHaveValue('parade-ready');
       await expect(page.getByTestId('collection-unit-state-tag')).toHaveText('Pour Exposition');
       expect(
         await page

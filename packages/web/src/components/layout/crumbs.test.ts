@@ -46,7 +46,7 @@ describe('resolveAncestors', () => {
       []
     );
     expect(resolveAncestors({ title: 'Settings' })).toEqual([]);
-    expect(resolveAncestors({ title: 'depot - Offline Warhammer 40,000 Companion' })).toEqual([]);
+    expect(resolveAncestors({ title: 'Muster - Offline Warhammer 40,000 Companion' })).toEqual([]);
     expect(resolveAncestors({ title: 'Gladius Task Force - Detachment' })).toEqual([]);
   });
 });

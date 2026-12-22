@@ -17,7 +17,7 @@ it('translates privacy commitments, inline links and document title without chan
   expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeInTheDocument();
   await act(() => i18n.changeLanguage('fr'));
   expect(screen.getByRole('heading', { name: 'Politique de confidentialité' })).toBeInTheDocument();
-  expect(document.title).toBe('Politique de confidentialité | depot');
+  expect(document.title).toBe('Politique de confidentialité | Muster');
   expect(screen.getByText(/Aucun de ces contenus/)).toBeInTheDocument();
   expect(screen.getByText(/90 jours/)).toBeInTheDocument();
   expect(screen.getByText(/25 novembre 2025/)).toBeInTheDocument();

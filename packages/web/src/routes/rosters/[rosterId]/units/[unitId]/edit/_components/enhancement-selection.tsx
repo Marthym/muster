@@ -14,9 +14,7 @@ const Radio: React.FC<{ checked: boolean }> = ({ checked }) => (
     aria-hidden
     className={cx(
       'mt-0.5 size-4 flex-none rounded-full',
-      checked
-        ? 'border-[5px] border-accent-600 dark:border-accent-500'
-        : 'border-[1.5px] border-border-strong'
+      checked ? 'border-[5px] border-border-accent ' : 'border-[1.5px] border-border-strong'
     )}
   />
 );
@@ -43,7 +41,7 @@ const EnhancementSelection: React.FC<EnhancementSelectionProps> = ({
   if (enhancements.length === 0) {
     return (
       <div className="text-center py-8" data-testid="no-enhancements-available">
-        <p className="text-subtle">{t('units.noEnhancements')}</p>
+        <p className="text-muted">{t('units.noEnhancements')}</p>
       </div>
     );
   }
@@ -97,7 +95,7 @@ const EnhancementSelection: React.FC<EnhancementSelectionProps> = ({
               </span>
 
               {enhancement.detachment ? (
-                <span className="font-mono text-[9.5px] font-medium uppercase text-subtle">
+                <span className="font-mono text-[9.5px] font-medium uppercase text-muted">
                   {enhancement.detachment}
                 </span>
               ) : null}

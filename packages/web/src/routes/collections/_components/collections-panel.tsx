@@ -15,7 +15,7 @@ import { CollectionConflictSheet } from './collection-conflict-sheet';
 import { useCollections } from '@/hooks/use-collections';
 import { useFactionsContext } from '@/contexts/factions/context';
 import { useToast } from '@/contexts/toast/context';
-import { Alert, Button, Loader, ErrorState } from '@/components/ui';
+import { Alert, Button, Loader, ErrorState, ProgressBar } from '@/components/ui';
 import LibraryCard from '@/components/shared/library-card';
 import { RosterEmptyState } from '@/components/shared/roster';
 import { offlineStorage, samePersonalScope, type PersonalScope } from '@/data/offline-storage';
@@ -247,7 +247,7 @@ const CollectionsPanel: React.FC<{ children: (slots: Slots) => ReactNode }> = ({
 
           <div
             data-testid="collections-grid"
-            className="grid grid-cols-1 gap-1 md:grid-cols-2 lg:grid-cols-3"
+            className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3"
           >
             {collections.map((collection) => {
               const ready = getReadyPercent(collection.items);
@@ -255,6 +255,7 @@ const CollectionsPanel: React.FC<{ children: (slots: Slots) => ReactNode }> = ({
                 <LibraryCard
                   key={collection.id}
                   name={collection.name}
+                  factionSlug={collection.faction?.slug ?? collection.factionSlug}
                   meta={[
                     collection.faction?.name || collection.factionSlug || collection.factionId,
                     t('chart.count', { count: collection.items.length })
@@ -263,9 +264,7 @@ const CollectionsPanel: React.FC<{ children: (slots: Slots) => ReactNode }> = ({
                   pointsCaption={t('units.pointsCaption', { ns: 'rosters' })}
                   content={
                     <div>
-                      <div className="h-1 overflow-hidden rounded-xs bg-surface-soft">
-                        <div className="h-full bg-success-fg" style={{ width: `${ready}%` }} />
-                      </div>
+                      <ProgressBar value={ready} label={t('chart.ready', { percent: ready })} />
                       <div className="mt-1 font-mono text-[9px] font-medium text-success-fg">
                         {t('chart.ready', { percent: ready })}
                       </div>

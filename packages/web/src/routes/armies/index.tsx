@@ -4,18 +4,18 @@ import { Link } from '@/lib/navigation';
 import { Boxes, ClipboardList } from 'lucide-react';
 
 import AppLayout from '@/components/layout';
-import { Card, Loader, SectionHeader } from '@/components/ui';
+import { Card, SkeletonCard, SectionHeader } from '@/components/ui';
 import { useCollections } from '@/hooks/use-collections';
 import useRosters from '@/hooks/use-rosters';
 import { takeRecent } from '@/utils/recent';
 import { validateRoster } from '@depot/core/utils/roster-legality';
-import CollectionRow from '@/routes/home/_components/collection-row';
-import RosterRow from '@/routes/home/_components/roster-row';
+import CollectionRow from '@/components/shared/collection-row';
+import RosterRow from '@/components/shared/roster-row';
 
 const PREVIEW_LIMIT = 3;
 
 const ArmiesPage: React.FC = () => {
-  const { t } = useTranslation('rosters');
+  const { t } = useTranslation(['rosters', 'common']);
   const { collections, loading: collectionsLoading } = useCollections();
   const { rosters, loading: rostersLoading } = useRosters();
   const loading = collectionsLoading || rostersLoading;
@@ -28,13 +28,15 @@ const ArmiesPage: React.FC = () => {
       <div className="flex flex-col gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t('pages.armies')}</h1>
-          <p className="mt-0.5 font-mono text-[10px] font-medium uppercase text-muted">
-            {t('pages.armiesSubtitle')}
-          </p>
+          <p className="mt-1 text-sm font-medium text-muted">{t('pages.armiesSubtitle')}</p>
         </div>
 
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <Link to="/collections" data-testid="armies-tile-collections" className="block">
+          <Link
+            to="/collections"
+            data-testid="armies-tile-collections"
+            className="block rounded-sm focus-ring-primary"
+          >
             <Card interactive className="flex h-full flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -53,7 +55,11 @@ const ArmiesPage: React.FC = () => {
             </Card>
           </Link>
 
-          <Link to="/rosters" data-testid="armies-tile-rosters" className="block">
+          <Link
+            to="/rosters"
+            data-testid="armies-tile-rosters"
+            className="block rounded-sm focus-ring-primary"
+          >
             <Card interactive className="flex h-full flex-col gap-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-2">
@@ -72,20 +78,20 @@ const ArmiesPage: React.FC = () => {
         </div>
 
         {loading ? (
-          <div className="flex justify-center py-6">
-            <Loader />
+          <div role="status" aria-label={t('common:loading')}>
+            <SkeletonCard className="min-h-24" />
           </div>
         ) : null}
 
         {collections.length > 0 ? (
-          <section className="flex flex-col gap-1.5" data-testid="armies-recent-collections">
+          <section className="flex flex-col gap-3" data-testid="armies-recent-collections">
             <SectionHeader
               title={t('pages.recentCollections')}
               count={collections.length}
               viewAllTo="/collections"
               viewAllTestId="armies-view-all-collections"
             />
-            <div className="grid gap-1 sm:grid-cols-2">
+            <div className="preview-grid">
               {recentCollections.map((collection) => (
                 <CollectionRow key={collection.id} collection={collection} />
               ))}
@@ -94,14 +100,14 @@ const ArmiesPage: React.FC = () => {
         ) : null}
 
         {rosters.length > 0 ? (
-          <section className="flex flex-col gap-1.5" data-testid="armies-recent-rosters">
+          <section className="flex flex-col gap-3" data-testid="armies-recent-rosters">
             <SectionHeader
               title={t('pages.recentRosters')}
               count={rosters.length}
               viewAllTo="/rosters"
               viewAllTestId="armies-view-all-rosters"
             />
-            <div className="grid gap-1 sm:grid-cols-2">
+            <div className="preview-grid">
               {recentRosters.map((roster) => (
                 <RosterRow
                   key={roster.id}

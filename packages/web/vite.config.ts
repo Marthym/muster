@@ -26,21 +26,22 @@ export default defineConfig(({ mode }) => {
       workbox: {
         navigateFallbackDenylist: [/^\/api\/sync(?:\/|\?|$)/],
         // Languages are cached on demand, never as part of the global precache.
+        globPatterns: ['**/*.{js,css,html,woff2,ico,png,svg}'],
         globIgnores: ['**/*.json']
       },
       includeAssets: [
         'favicon.ico',
+        'muster-icon.svg',
         'apple-touch-icon-180x180.png',
-        'mask-icon.svg',
-        'images/depot-hero.jpg'
+        'mask-icon.svg'
       ],
       manifest: {
-        name: 'depot',
-        short_name: 'depot',
+        name: 'Muster',
+        short_name: 'Muster',
         description:
-          'depot is a free and open-source Warhammer: 40,000 companion app powered by Wahapedia!',
-        theme_color: '#ff6900',
-        background_color: '#ff6900',
+          'Muster is a free and open-source Warhammer: 40,000 companion app powered by Wahapedia!',
+        theme_color: '#0B1017',
+        background_color: '#0B1017',
         display: 'standalone',
         scope: './',
         start_url: './',
@@ -72,7 +73,7 @@ export default defineConfig(({ mode }) => {
           {
             name: 'Armies',
             short_name: 'Armies',
-            url: '/armies',
+            url: './armies',
             icons: [
               {
                 src: 'pwa-192x192.png',
@@ -84,7 +85,7 @@ export default defineConfig(({ mode }) => {
           {
             name: 'Rules',
             short_name: 'Rules',
-            url: '/factions',
+            url: './factions',
             icons: [
               {
                 src: 'pwa-192x192.png',

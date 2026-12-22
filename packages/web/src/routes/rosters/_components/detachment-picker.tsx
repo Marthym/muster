@@ -66,7 +66,7 @@ const DetachmentPicker: FC<DetachmentPickerProps> = ({
                   {detachment.name}
                 </span>
                 {detachment.forceDisposition ? (
-                  <span className="text-xs text-subtle">{detachment.forceDisposition}</span>
+                  <span className="text-xs text-muted">{detachment.forceDisposition}</span>
                 ) : null}
               </div>
               <div className="flex shrink-0 items-center gap-2">

@@ -11,11 +11,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const BASE =
-  'inline-flex items-center justify-center gap-2 font-bold rounded-sm border transition-colors duration-75 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-ring-primary';
+  'inline-flex items-center justify-center gap-2 font-bold rounded-sm border transition-colors duration-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-ring-primary';
 
 const VARIANTS: Record<Variant, string> = {
-  default:
-    'bg-accent-600 hover:bg-accent-700 dark:bg-accent-500 dark:hover:bg-accent-400 text-accent-ink border-transparent',
+  default: 'bg-action-primary hover:bg-action-primary-hover text-action-ink border-transparent',
   secondary: 'bg-surface-card hover:bg-surface-soft text-foreground border-border-strong',
   accent: 'bg-info-surface hover:bg-info-surface text-info-fg border-info-border',
   ghost: 'bg-transparent hover:bg-surface-soft text-body border-transparent',

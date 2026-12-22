@@ -1,6 +1,6 @@
 const CANONICAL_ORIGIN = 'https://godepot.dev';
 const HERO_IMAGE_URL = `${CANONICAL_ORIGIN}/maskable-icon-512x512.png`;
-const HERO_IMAGE_ALT = 'depot app icon';
+const HERO_IMAGE_ALT = 'muster app icon';
 
 // Minimal Pages-runtime types; HTMLRewriter is a runtime global on Cloudflare Pages.
 type Env = { ASSETS: { fetch: (request: Request) => Promise<Response> } };
@@ -151,7 +151,7 @@ const buildMetadata = async (
       (Array.isArray(manifest.detachments) ? manifest.detachments.length : 0);
 
     return {
-      title: `${manifest.name} - depot`,
+      title: `${manifest.name} - muster`,
       description: `Browse ${formatCount(datasheetTotal, 'datasheet')} and ${formatCount(
         detachmentTotal,
         'detachment'
@@ -168,7 +168,7 @@ const buildMetadata = async (
       return null;
     }
     return {
-      title: `${detachment.name} - ${manifest.name} | depot`,
+      title: `${detachment.name} - ${manifest.name} | muster`,
       description: `${detachment.name} detachment rules for ${manifest.name} in Warhammer 40,000.`,
       url: canonicalUrl
     };
@@ -180,7 +180,7 @@ const buildMetadata = async (
   }
 
   return {
-    title: `${datasheetEntry.name} - ${manifest.name} | depot`,
+    title: `${datasheetEntry.name} - ${manifest.name} | muster`,
     description: `${datasheetEntry.name} datasheet for ${manifest.name} in Warhammer 40,000.`,
     url: canonicalUrl
   };

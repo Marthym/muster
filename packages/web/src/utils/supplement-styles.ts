@@ -4,8 +4,7 @@ type SupplementStyle = {
   tabInactiveClass: string;
 };
 
-export const DEFAULT_TAB_ACTIVE_CLASS =
-  'bg-accent-600 text-accent-ink border-accent-600 dark:bg-accent-500 dark:border-accent-500';
+export const DEFAULT_TAB_ACTIVE_CLASS = 'bg-action-primary text-action-ink border-border-accent';
 export const DEFAULT_TAB_INACTIVE_CLASS =
   'border-border-subtle text-muted hover:text-foreground hover:border-border-strong';
 

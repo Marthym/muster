@@ -63,7 +63,8 @@ const RosterHeader: FC<RosterHeaderProps> = ({ roster }) => {
         <div
           className="h-1.5 w-full overflow-hidden rounded-xs bg-surface-soft"
           role="progressbar"
-          aria-valuenow={current}
+          aria-valuenow={Math.max(0, Math.min(current, max))}
+          aria-valuetext={isOver ? t('units.over', { points: current - max }) : undefined}
           aria-valuemin={0}
           aria-valuemax={max}
           aria-label={t('units.pointsUsed')}
@@ -72,11 +73,7 @@ const RosterHeader: FC<RosterHeaderProps> = ({ roster }) => {
           <div
             className={cx(
               'h-full transition-[width] duration-200',
-              isOver
-                ? 'bg-danger-fg'
-                : isExact
-                  ? 'bg-warning-fg'
-                  : 'bg-accent-600 dark:bg-accent-500'
+              isOver ? 'bg-danger-fg' : isExact ? 'bg-warning-fg' : 'bg-action-primary'
             )}
             style={{ width: `${filled}%` }}
           />

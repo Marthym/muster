@@ -31,12 +31,12 @@ const ModelStatsRow: React.FC<ModelStatsRowProps> = ({ model }) => {
             className="flex items-center gap-2 text-sm text-foreground"
             data-testid="model-invulnerable-save"
           >
-            <Shield size={16} className="text-subtle" />
+            <Shield size={16} className="text-muted" />
             <span className="font-medium">{t('stats.invulnerableSave')}</span>{' '}
-            <span className="font-bold text-accent-500">{normalizedInv}</span>
+            <span className="font-bold text-accent">{normalizedInv}</span>
           </div>
           {model.invSvDescr ? (
-            <span className="text-subtle text-xs" data-testid="model-invulnerable-save-description">
+            <span className="text-muted text-xs" data-testid="model-invulnerable-save-description">
               {model.invSvDescr.trim()}
             </span>
           ) : null}

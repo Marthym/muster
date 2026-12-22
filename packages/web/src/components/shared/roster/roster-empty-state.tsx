@@ -25,7 +25,7 @@ const RosterEmptyState: FC<RosterEmptyStateProps> = ({
     data-testid={dataTestId}
   >
     <div className="flex flex-col gap-2">
-      <p className="text-lg text-subtle">{title}</p>
+      <p className="text-lg text-muted">{title}</p>
       {description ? <p className="text-sm text-hint">{description}</p> : null}
     </div>
     {action ? (

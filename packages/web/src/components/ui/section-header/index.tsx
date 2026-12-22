@@ -11,7 +11,6 @@ interface SectionHeaderProps {
   viewAllTestId?: string;
 }
 
-/** `// TITLE ─────── meta` — the rule that separates every section in the app. */
 const SectionHeader: FC<SectionHeaderProps> = ({
   title,
   count,
@@ -22,10 +21,7 @@ const SectionHeader: FC<SectionHeaderProps> = ({
   const { t } = useTranslation('common');
   return (
     <div className="flex items-center gap-2">
-      <h2 className="type-section shrink-0">
-        <span aria-hidden="true">// </span>
-        {title}
-      </h2>
+      <h2 className="min-w-0 font-heading text-base font-semibold text-foreground">{title}</h2>
       <div className="h-px flex-1 bg-border-subtle" />
       {count !== undefined && count !== null ? (
         <span className="type-label" data-testid="section-count">
@@ -33,7 +29,11 @@ const SectionHeader: FC<SectionHeaderProps> = ({
         </span>
       ) : null}
       {viewAllTo ? (
-        <Link to={viewAllTo} className="type-label hover:text-accent" data-testid={viewAllTestId}>
+        <Link
+          to={viewAllTo}
+          className="text-xs font-medium text-accent hover:underline focus-ring-primary"
+          data-testid={viewAllTestId}
+        >
           {viewAllLabel ?? t('actions.all')}
         </Link>
       ) : null}

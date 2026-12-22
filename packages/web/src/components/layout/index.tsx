@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link, NavLink } from '@/lib/navigation';
+import { Link } from '@/lib/navigation';
 import { useLocation } from 'react-router-dom';
 import { ArrowLeft, ChevronRight, Home, BookOpen, Settings, Swords, WifiOff } from 'lucide-react';
 
-import Logo from '@/components/logo';
+import { Brand } from '@/components/logo';
 import AppVersion from '@/components/shared/app-version';
 import DataVersion from '@/components/shared/data-version';
 import ActionGroup from '@/components/ui/action-group';
@@ -24,10 +24,9 @@ const NAV_ITEMS: {
   to: string;
   icon: typeof Home;
   label: 'navigation.home' | 'navigation.rules' | 'navigation.armies' | 'navigation.settings';
-  end?: boolean;
   match?: (pathname: string) => boolean;
 }[] = [
-  { to: '/', icon: Home, label: 'navigation.home', end: true },
+  { to: '/', icon: Home, label: 'navigation.home' },
   {
     to: '/factions',
     icon: BookOpen,
@@ -45,15 +44,6 @@ const NAV_ITEMS: {
   },
   { to: '/settings', icon: Settings, label: 'navigation.settings' }
 ];
-
-const Brand = () => (
-  <Link to="/" className="flex items-center gap-2 min-w-0">
-    <span className="grid place-items-center size-6 rounded-xs bg-accent-600 dark:bg-accent-500 text-white">
-      <Logo />
-    </span>
-    <span className="text-base font-bold text-foreground">depot</span>
-  </Link>
-);
 
 interface Props {
   children: ReactNode;
@@ -73,6 +63,7 @@ interface Props {
   crumbs?: AppCrumb[];
   /** Non-icon CTAs (Import, New). Placed in the desktop bar / mobile heading row. */
   toolbar?: ReactNode;
+  desktopContext?: ReactNode;
 }
 
 const Breadcrumbs = ({ crumbs }: { crumbs: AppCrumb[] }) => {
@@ -81,7 +72,7 @@ const Breadcrumbs = ({ crumbs }: { crumbs: AppCrumb[] }) => {
     <nav aria-label={t('navigation.breadcrumb')} className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1">
         {crumbs.map((crumb, index) => (
-          <li key={`${crumb.label}-${index}`} className="flex shrink-0 items-center gap-1">
+          <li key={`${crumb.label}-${index}`} className="flex min-w-0 items-center gap-1">
             {index > 0 ? <ChevronRight size={12} className="flex-none text-muted" /> : null}
             {crumb.to ? (
               <Link
@@ -117,7 +108,7 @@ const PageHeading = ({
         {heading.title}
       </h1>
       {heading.subtitle ? (
-        <p className="min-w-0 truncate font-mono text-[9px] leading-tight font-medium uppercase text-muted">
+        <p className="min-w-0 truncate font-sans text-xs leading-tight font-medium uppercase text-muted">
           {heading.subtitle}
         </p>
       ) : null}
@@ -148,7 +139,17 @@ const ToolbarCluster = ({
   );
 };
 
-const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, toolbar }: Props) => {
+const AppLayout = ({
+  children,
+  title,
+  back,
+  heading,
+  actions,
+  footer,
+  crumbs,
+  toolbar,
+  desktopContext
+}: Props) => {
   const { t } = useTranslation('common');
   const { dataVersion } = useFactionsContext();
   const online = useOnlineStatus();
@@ -161,34 +162,38 @@ const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, to
   const ancestors = resolveAncestors({ crumbs, back, heading, title });
   const hasActions = Boolean(actions && actions.length > 0);
   const showDesktopBar =
-    isDesktop && (ancestors.length > 0 || Boolean(heading) || Boolean(toolbar) || hasActions);
+    isDesktop &&
+    (ancestors.length > 0 ||
+      Boolean(heading) ||
+      Boolean(toolbar) ||
+      Boolean(desktopContext) ||
+      hasActions);
   const showMobileRootRow = !back && !isDesktop && Boolean(heading || toolbar);
 
   return (
     <div className="fixed inset-0 flex overflow-hidden bg-surface-base">
       {/* Desktop nav rail */}
-      <aside className="hidden lg:flex w-[220px] flex-none flex-col gap-0.5 border-r border-border-subtle bg-surface-muted px-2 py-4">
+      <aside className="hidden lg:flex w-[220px] flex-none flex-col gap-0.5 border-r border-border-subtle bg-surface-card px-3 py-5">
         <div className="px-2.5 pb-3.5">
           <Brand />
         </div>
-        <nav aria-label={t('navigation.primary')} className="flex flex-col gap-0.5">
-          {NAV_ITEMS.map(({ to, icon: Icon, label, end, match }) => (
-            <NavLink
+        <nav aria-label={t('navigation.primary')} className="flex flex-1 flex-col gap-1">
+          {NAV_ITEMS.map(({ to, icon: Icon, label, match }) => (
+            <Link
               key={to}
               to={to}
-              end={end}
-              className={({ isActive }) =>
-                cx(
-                  'flex items-center gap-2.5 h-10 px-2.5 text-[13px] font-bold border-l-2 transition-colors',
-                  (match ? match(pathname) : isActive)
-                    ? 'border-border-accent bg-surface-accent text-accent'
-                    : 'border-transparent text-muted hover:text-foreground'
-                )
-              }
+              aria-current={(match ? match(pathname) : pathname === to) ? 'page' : undefined}
+              className={cx(
+                'sidebar-item min-h-11 focus-ring-primary',
+                to === '/settings' && 'mt-auto',
+                (match ? match(pathname) : pathname === to)
+                  ? 'border-border-accent bg-surface-accent text-accent'
+                  : 'border-transparent text-muted hover:text-foreground'
+              )}
             >
-              <Icon size={14} />
+              <Icon size={18} />
               {t(label)}
-            </NavLink>
+            </Link>
           ))}
         </nav>
 
@@ -200,7 +205,7 @@ const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, to
             {t('navigation.privacy')}
           </Link>
           <AppVersion className="pt-1" />
-          <DataVersion />
+          <DataVersion data-testid="data-version" />
         </div>
       </aside>
 
@@ -230,7 +235,7 @@ const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, to
               <ArrowLeft size={18} />
             </Link>
             {heading && (
-              <div className="pointer-events-none absolute inset-x-12 inset-y-0 flex items-center justify-center">
+              <div className="min-w-0 flex-1">
                 <PageHeading
                   heading={heading}
                   titleClassName="text-[15px] leading-tight"
@@ -248,6 +253,7 @@ const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, to
             data-testid="desktop-top-bar"
             className="flex flex-none flex-col gap-1.5 border-b border-border-subtle bg-surface-base px-4 py-2.5"
           >
+            {desktopContext}
             {ancestors.length > 0 ? <Breadcrumbs crumbs={ancestors} /> : null}
             {heading || toolbar || hasActions ? (
               <div className="flex items-start gap-2">
@@ -265,7 +271,7 @@ const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, to
         )}
 
         <main id="app-content" className="min-h-0 flex-1 overflow-y-auto">
-          <div className="mx-auto w-full max-w-[960px] px-4 py-4">
+          <div className="mx-auto w-full max-w-[1200px] px-4 py-4">
             {showMobileRootRow && (
               <div
                 className={cx(
@@ -292,21 +298,19 @@ const AppLayout = ({ children, title, back, heading, actions, footer, crumbs, to
             aria-label={t('navigation.primary')}
             className="flex flex-none border-t border-border-subtle bg-surface-muted pt-1.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] lg:hidden"
           >
-            {NAV_ITEMS.map(({ to, icon: Icon, label, end, match }) => (
-              <NavLink
+            {NAV_ITEMS.map(({ to, icon: Icon, label, match }) => (
+              <Link
                 key={to}
                 to={to}
-                end={end}
-                className={({ isActive }) =>
-                  cx(
-                    'flex flex-1 flex-col items-center justify-center gap-0.5 min-h-11 font-mono text-[9px] font-medium uppercase tracking-wide',
-                    (match ? match(pathname) : isActive) ? 'text-accent' : 'text-subtle'
-                  )
-                }
+                aria-current={(match ? match(pathname) : pathname === to) ? 'page' : undefined}
+                className={cx(
+                  'flex flex-1 flex-col items-center justify-center gap-0.5 min-h-11 font-sans text-xs font-medium focus-ring-primary',
+                  (match ? match(pathname) : pathname === to) ? 'text-accent' : 'text-muted'
+                )}
               >
                 <Icon size={18} />
                 {t(label)}
-              </NavLink>
+              </Link>
             ))}
           </nav>
         )}

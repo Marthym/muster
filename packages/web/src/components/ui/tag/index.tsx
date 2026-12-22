@@ -74,7 +74,7 @@ const TagSection: FC<TagSectionProps> = ({
     <section className={cx('flex flex-col gap-2', className)} {...props}>
       <div className="flex flex-col">
         <span className="text-sm font-semibold text-foreground">{title}</span>
-        {description ? <p className="text-xs text-subtle">{description}</p> : null}
+        {description ? <p className="text-xs text-muted">{description}</p> : null}
       </div>
 
       <TagGroup spacing={spacing}>{children}</TagGroup>

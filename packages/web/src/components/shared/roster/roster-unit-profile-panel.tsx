@@ -58,7 +58,7 @@ const RosterUnitProfilePanel: FC<RosterUnitProfilePanelProps> = ({
               to={`/faction/${unit.datasheet.factionSlug}/datasheet/${
                 unit.datasheetSlug ?? unit.datasheet.slug
               }`}
-              className="inline-flex items-center text-sm text-accent transition-colors hover:text-accent-500"
+              className="inline-flex items-center text-sm text-accent transition-colors hover:text-foreground"
             >
               {t('viewFullDatasheet')}
             </Link>

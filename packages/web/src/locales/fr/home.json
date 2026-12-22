@@ -2,14 +2,13 @@
   "bookmarks": "Favoris",
   "bookmarkCount_one": "{{count, number}} favori",
   "bookmarkCount_other": "{{count, number}} favoris",
-  "documentTitle": "depot - Compagnon Warhammer 40,000 hors ligne",
+  "documentTitle": "Muster - Compagnon Warhammer 40,000 hors ligne",
   "hero": {
-    "edition": "// Maintenant en 11e édition",
-    "title": "depot parle français",
+    "title": "Muster parle français",
     "description": "Plusieurs langues, le français en premier. Merci à @Marthym (PR #79), première contribution communautaire. <repo>Envie d’en traduire une autre ?</repo>"
   },
   "recentRosters": "Listes récentes",
-  "collections": "Collections",
+  "collections": "Mes collections",
   "rosterCount_one": "{{count, number}} liste",
   "rosterCount_other": "{{count, number}} listes",
   "collectionCount_one": "{{count, number}} collection",
@@ -30,7 +29,12 @@
     "day_one": "MODIFIÉE IL Y A {{count, number}} J",
     "day_other": "MODIFIÉE IL Y A {{count, number}} J"
   },
-  "readyPercent": "{{percent, number(style: percent)}}",
-  "collectionReady": "PRÊTE · {{points, number}} PTS",
-  "installDescription": "Ajoutez depot à votre écran d’accueil pour l’ouvrir comme une application : en plein écran, sans barre d’adresse. Toutes les factions téléchargées restent accessibles sans réseau à la table de jeu."
+  "installDescription": "Ajoutez Muster à votre écran d’accueil pour l’ouvrir comme une application : en plein écran, sans barre d’adresse. Toutes les factions téléchargées restent accessibles sans réseau à la table de jeu.",
+  "overview": "Vue d’ensemble",
+  "news": "Actualités",
+  "edition": "11e édition",
+  "manageCollections": "Gérer les collections",
+  "manageRosters": "Gérer les listes",
+  "bookmarksLoadError": "Impossible de charger les favoris. Veuillez réessayer.",
+  "collectionPoints": "{{points, number}} PTS"
 }

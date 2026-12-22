@@ -184,10 +184,10 @@ describe('formatCollectionImportToast', () => {
       expect(result.failed.map((f) => f.reason)).toEqual(
         language === 'fr'
           ? [
-              'Ce fichier n’est pas un export de collection depot',
+              'Ce fichier n’est pas un export de collection Muster',
               'Impossible de lire ou d’analyser le fichier'
             ]
-          : ['Not a depot collection export', 'Could not read or parse file']
+          : ['Not a Muster collection export', 'Could not read or parse file']
       );
       expect(formatCollectionImportToast(result)).toMatchObject({
         type: 'warning',
@@ -247,9 +247,9 @@ describe('formatCollectionImportToast', () => {
     const toast = formatCollectionImportToast({
       summary: { ok: 0, partial: 0, missing: 0 },
       imported: [],
-      failed: [{ fileName: 'x.json', reason: 'Not a depot collection export' }]
+      failed: [{ fileName: 'x.json', reason: 'Not a Muster collection export' }]
     });
     expect(toast.type).toBe('error');
-    expect(toast.message).toContain('Not a depot collection export');
+    expect(toast.message).toContain('Not a Muster collection export');
   });
 });

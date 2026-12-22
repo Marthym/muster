@@ -104,7 +104,7 @@ const Factions: React.FC = () => {
           </div>
         ) : debouncedQuery ? (
           <div className="text-center py-8">
-            <p className="text-subtle">{t('noFactionsMatching', { query: debouncedQuery })}</p>
+            <p className="text-muted">{t('noFactionsMatching', { query: debouncedQuery })}</p>
           </div>
         ) : null}
       </div>

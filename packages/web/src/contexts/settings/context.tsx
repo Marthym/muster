@@ -82,6 +82,7 @@ export const SettingsProvider: FC<SettingsProviderProps> = ({ children }) => {
 
   // `.dark` class strategy — follows the OS while the setting is 'system'.
   useEffect(() => {
+    if (!loaded) return;
     const theme = settings.theme ?? 'system';
     applyTheme(theme);
 
@@ -91,7 +92,7 @@ export const SettingsProvider: FC<SettingsProviderProps> = ({ children }) => {
     const onChange = () => applyTheme('system');
     media.addEventListener('change', onChange);
     return () => media.removeEventListener('change', onChange);
-  }, [settings.theme]);
+  }, [loaded, settings.theme]);
 
   const updateSettings = useCallback(
     async (next: depot.Settings) => {

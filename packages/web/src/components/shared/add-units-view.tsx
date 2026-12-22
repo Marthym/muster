@@ -117,7 +117,7 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
               className="rounded-sm border border-border-subtle bg-surface-muted p-3"
               data-testid="datasheet-loading"
             >
-              <div className="flex items-center justify-between text-sm text-subtle">
+              <div className="flex items-center justify-between text-sm text-muted">
                 <span>{t('units.loading')}</span>
                 <span>
                   {datasheetProgress.loaded}/{datasheetProgress.total || '.'}
@@ -125,7 +125,7 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
               </div>
               <div className="mt-2 h-2 rounded-sm bg-surface-soft">
                 <div
-                  className="h-full rounded-sm bg-accent-500 transition-all"
+                  className="h-full rounded-sm bg-action-primary transition-all"
                   style={{
                     width:
                       datasheetProgress.total > 0

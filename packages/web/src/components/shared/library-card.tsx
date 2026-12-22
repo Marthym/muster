@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ReactNode } from 'react';
-import { useNavigate } from '@/lib/navigation';
+import { Link, useNavigate } from '@/lib/navigation';
 import { Trash2, Pencil, Copy } from 'lucide-react';
 import { Card, ActionGroup } from '@/components/ui';
 
@@ -19,6 +19,7 @@ interface LibraryCardProps {
   editPath: string;
   /** "roster" | "collection" — used for aria labels, confirm copy and test ids. */
   noun: string;
+  factionSlug?: string;
   readOnly?: boolean;
   onDelete: () => Promise<void>;
   onDuplicate: () => Promise<void>;
@@ -35,6 +36,7 @@ const LibraryCard: React.FC<LibraryCardProps> = ({
   viewPath,
   editPath,
   noun,
+  factionSlug,
   readOnly = false,
   onDelete,
   onDuplicate,
@@ -75,23 +77,25 @@ const LibraryCard: React.FC<LibraryCardProps> = ({
     <Card
       interactive
       padding="sm"
-      className="flex h-full cursor-pointer flex-col gap-2"
-      onClick={() => navigate(viewPath)}
+      className="faction-card relative flex h-full flex-col gap-3"
+      data-faction={factionSlug}
       data-testid={testId}
     >
       <div className="flex items-start gap-2.5">
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <h3 className="truncate text-[14.5px] leading-tight font-bold text-foreground">{name}</h3>
-          <span className="truncate font-mono text-[9.5px] font-medium uppercase text-muted">
-            {meta}
-          </span>
+          <h3 className="break-words text-base leading-tight font-bold text-foreground">
+            <Link to={viewPath} className="focus-ring-primary after:absolute after:inset-0">
+              {name}
+            </Link>
+          </h3>
+          <span className="break-words text-xs font-medium text-muted">{meta}</span>
         </div>
         <div className="shrink-0 text-right">
           <div className="font-mono text-[15px] leading-none font-bold text-foreground">
             {points}
           </div>
           {pointsCaption ? (
-            <div className="mt-0.5 font-mono text-[8.5px] font-medium text-subtle">
+            <div className="mt-0.5 font-mono text-[8.5px] font-medium text-muted">
               {pointsCaption}
             </div>
           ) : null}
@@ -100,7 +104,7 @@ const LibraryCard: React.FC<LibraryCardProps> = ({
 
       {content}
 
-      <div className="mt-auto flex justify-end">
+      <div className="relative z-10 mt-auto flex justify-end">
         <ActionGroup
           spacing="tight"
           actions={[

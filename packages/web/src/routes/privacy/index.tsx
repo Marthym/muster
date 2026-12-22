@@ -5,7 +5,7 @@ const PrivacyPolicy = () => {
   const { t } = useTranslation('pages');
   return (
     <AppLayout title={t('privacy.title')}>
-      <div className="flex flex-col gap-2">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t('privacy.title')}</h1>
           <p className="mt-0.5 text-sm text-muted">{t('privacy.subtitle')}</p>
@@ -36,7 +36,7 @@ const PrivacyPolicy = () => {
               components={{
                 sentry: (
                   <a
-                    className="underline text-accent-500"
+                    className="underline text-accent"
                     href="https://sentry.io"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -78,7 +78,7 @@ const PrivacyPolicy = () => {
           </p>
         </section>
 
-        <section className="flex flex-col gap-2 text-xs text-subtle">
+        <section className="flex flex-col gap-2 text-xs text-muted">
           <span>{t('privacy.effectiveDate')}</span>
         </section>
       </div>

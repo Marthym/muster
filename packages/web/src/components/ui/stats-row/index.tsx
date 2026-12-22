@@ -10,7 +10,7 @@ const StatsRow: FC<StatsRowProps> = ({ title, subtitle, children }) => (
   <div className="flex flex-col gap-2">
     <div className="flex gap-2 items-center text-sm font-bold text-foreground">
       {title}
-      {subtitle && <span className="text-xs text-subtle capitalize">[{subtitle}]</span>}
+      {subtitle && <span className="text-xs text-muted capitalize">[{subtitle}]</span>}
     </div>
     <div className="grid grid-cols-6 gap-0.5">{children}</div>
   </div>

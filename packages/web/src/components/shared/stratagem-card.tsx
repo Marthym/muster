@@ -26,7 +26,7 @@ const StratagemCard: React.FC<StratagemCardProps> = ({ stratagem, unitNames = []
         <span className={cx('font-mono text-[17px] leading-none font-bold', turnStyle.cp)}>
           {stratagem.cpCost}
         </span>
-        <span className="mt-0.5 font-mono text-[8px] leading-none font-bold text-subtle">
+        <span className="mt-0.5 font-mono text-[8px] leading-none font-bold text-muted">
           {t('commandPoints')}
         </span>
       </div>
@@ -65,7 +65,7 @@ const StratagemCard: React.FC<StratagemCardProps> = ({ stratagem, unitNames = []
           dangerouslySetInnerHTML={{ __html: stratagem.description ?? '' }}
         />
         {unitNames.length > 0 ? (
-          <Card.Footer className="flex-col items-start gap-1 text-xs text-subtle">
+          <Card.Footer className="flex-col items-start gap-1 text-xs text-muted">
             <span className="type-label">{t('availableTo')}</span>
             <span className="text-foreground">{unitNames.join(', ')}</span>
           </Card.Footer>

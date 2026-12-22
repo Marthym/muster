@@ -43,10 +43,7 @@ const StorageUsage = () => {
         aria-valuemax={100}
         aria-label={t('storage.label')}
       >
-        <div
-          className="h-full bg-accent-600 dark:bg-accent-500"
-          style={{ width: `${Math.max(percent, 1)}%` }}
-        />
+        <div className="h-full bg-action-primary" style={{ width: `${Math.max(percent, 1)}%` }} />
       </div>
       <p className="mt-1.5 font-mono text-[10px] font-medium uppercase text-muted">
         {t(estimate.quota > 0 ? 'storage.quota' : 'storage.used', {

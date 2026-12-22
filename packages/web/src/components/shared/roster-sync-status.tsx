@@ -31,19 +31,19 @@ export function RosterSyncStatus({ showAvailability = false }: { showAvailabilit
       {showAvailability && status !== 'loading' && (
         <>
           {remaining !== null && (
-            <p className="text-subtle">{t('rosterSync.remaining', { count: remaining })}</p>
+            <p className="text-muted">{t('rosterSync.remaining', { count: remaining })}</p>
           )}
           {nextAllowedAt !== null && (
-            <p className="text-subtle">
+            <p className="text-muted">
               {nextAllowedAt > Date.now()
                 ? t('rosterSync.next', { date: localDate(nextAllowedAt) })
                 : t('rosterSync.availableNow')}
             </p>
           )}
           {retryAt !== null && retryAt !== nextAllowedAt && (
-            <p className="text-subtle">{t('rosterSync.retry', { date: localDate(retryAt) })}</p>
+            <p className="text-muted">{t('rosterSync.retry', { date: localDate(retryAt) })}</p>
           )}
-          <p className="text-subtle">
+          <p className="text-muted">
             {lastExchangeAt === null
               ? t('rosterSync.noExchange')
               : t('rosterSync.lastExchange', { date: localDate(lastExchangeAt) })}

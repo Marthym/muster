@@ -18,7 +18,9 @@ const CollectionStateChart: React.FC<CollectionStateChartProps> = ({ items, head
   return (
     <div className="surface-card flex flex-col gap-2 p-3">
       {heading ? (
-        <div className="text-[13.5px] leading-tight font-bold text-foreground">{heading}</div>
+        <div className="font-heading text-sm leading-tight font-bold text-foreground">
+          {heading}
+        </div>
       ) : null}
 
       {totalUnits > 0 ? (
@@ -29,12 +31,15 @@ const CollectionStateChart: React.FC<CollectionStateChartProps> = ({ items, head
 
             return (
               <div key={`bar-${state}`} className="flex items-center gap-2">
-                <span className="w-[100px] shrink-0 font-mono text-[9.5px] font-medium uppercase text-muted">
+                <span className="w-[110px] shrink-0 text-xs font-medium text-muted">
                   {t(labelKey)}
                 </span>
                 {/* The track keeps every row the same length, so an empty state still reads as zero. */}
                 <div className="h-2 flex-1 overflow-hidden rounded-xs bg-surface-soft">
-                  <div className={`h-full ${bar}`} style={{ width: `${percent}%` }} />
+                  <div
+                    className={`h-full transition-[width] duration-200 ${bar}`}
+                    style={{ width: `${percent}%` }}
+                  />
                 </div>
                 <span className="w-8 shrink-0 text-right font-mono text-[10px] font-bold text-body tabular-nums">
                   {percent}%
@@ -44,7 +49,7 @@ const CollectionStateChart: React.FC<CollectionStateChartProps> = ({ items, head
           })}
         </div>
       ) : (
-        <p className="py-4 text-center text-sm text-subtle">{t('chart.empty')}</p>
+        <p className="py-4 text-center text-sm text-muted">{t('chart.empty')}</p>
       )}
     </div>
   );

@@ -33,7 +33,7 @@ const CollapsibleSection: FC<CollapsibleSectionProps> = ({
         <h3 className="text-lg font-semibold text-foreground">{title}</h3>
         <ChevronDown
           size={20}
-          className="text-subtle transition-transform duration-200 group-open:rotate-180"
+          className="text-muted transition-transform duration-200 group-open:rotate-180"
         />
       </summary>
       <div className="border-t border-border-subtle p-4">{children}</div>

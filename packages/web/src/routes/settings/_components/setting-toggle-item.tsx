@@ -17,7 +17,7 @@ const SettingToggleItem: React.FC<SettingToggleItemProps> = ({
     <div className="flex items-center justify-between">
       <div>
         <div className="text-sm font-medium text-foreground">{title}</div>
-        <div className="text-xs text-subtle">{description}</div>
+        <div className="text-xs text-muted">{description}</div>
       </div>
       <ToggleSwitch
         label=""

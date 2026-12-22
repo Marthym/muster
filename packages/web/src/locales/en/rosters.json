@@ -203,7 +203,7 @@
     "duplicateFailed": "Duplicate Failed",
     "duplicateError": "Could not duplicate the roster. Please try again.",
     "importFailed": "Import failed",
-    "invalidImport": "This file does not look like a depot roster export.",
+    "invalidImport": "This file does not look like a Muster roster export.",
     "imported": "Roster imported",
     "importedMessage": "Imported \"{{name}}\".",
     "importError": "Could not import this roster. Please check the file and try again.",

@@ -6,11 +6,11 @@ const About = () => {
   const { t } = useTranslation('pages');
   return (
     <AppLayout title={t('about.title')}>
-      <div className="flex flex-col gap-2">
+      <div className="mx-auto flex max-w-3xl flex-col gap-4">
         <div>
           <h1 className="text-2xl font-bold text-foreground">{t('about.title')}</h1>
           <p className="mt-0.5 text-sm text-muted">{t('about.subtitle')}</p>
-          <AppVersion className="mt-1" />
+          <AppVersion className="mt-1 lg:hidden" />
         </div>
 
         <blockquote className="rounded-sm border-l-2 border-border-accent bg-surface-muted p-4 text-sm italic text-body">

@@ -11,6 +11,11 @@ describe('RosterHeader', () => {
 
     expect(screen.getByTestId('points-display')).toHaveTextContent('1045/1000');
     expect(screen.getByTestId('points-over')).toHaveTextContent('45 PTS OVER');
+    const bar = screen.getByRole('progressbar');
+    expect(bar).toHaveAttribute('aria-valuemin', '0');
+    expect(bar).toHaveAttribute('aria-valuemax', '1000');
+    expect(bar).toHaveAttribute('aria-valuenow', '1000');
+    expect(bar).toHaveAttribute('aria-valuetext', '45 PTS OVER');
     // bar never exceeds 100% even though the list does
     expect(screen.getByTestId('points-bar').firstElementChild).toHaveStyle({ width: '100%' });
   });
