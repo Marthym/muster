@@ -1,7 +1,7 @@
 import type { FC } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { Languages } from 'lucide-react';
+import Logo from '@/components/logo';
 
 /**
  * Announcement banner, not a launcher — the bottom bar and rail already carry
@@ -11,7 +11,9 @@ const Hero: FC = () => {
   const { t } = useTranslation('home');
   return (
     <article className="surface-card flex items-start gap-3 p-4" data-testid="home-hero">
-      <Languages size={28} className="shrink-0 text-accent" aria-hidden="true" />
+      <span className="size-7 shrink-0">
+        <Logo />
+      </span>
       <div className="min-w-0 flex flex-col gap-1">
         <h3 className="text-base font-bold text-foreground">{t('hero.title')}</h3>
         <p className="max-w-[72ch] text-sm text-body">
