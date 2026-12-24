@@ -48,6 +48,10 @@ describe('CollectionRow', () => {
 
   it('handles an unhydrated empty collection', () => {
     render(<CollectionRow collection={collection} />, { wrapper: TestWrapper });
+    expect(screen.getByTestId('collection-preview-card').querySelector('img')).toHaveAttribute(
+      'src',
+      `${import.meta.env.BASE_URL}faction-emblems/TYR.svg`
+    );
     expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('TYR');
     expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('0 PTS');
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');

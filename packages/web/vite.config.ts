@@ -5,6 +5,9 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { sentryVitePlugin } from '@sentry/vite-plugin';
 import { getAppBasePath, getViteBasePath } from './src/utils/paths.js';
 
+// Workbox serializes the route callback for the service worker.
+declare const self: { location: URL };
+
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
@@ -25,9 +28,23 @@ export default defineConfig(({ mode }) => {
       registerType: 'autoUpdate',
       workbox: {
         navigateFallbackDenylist: [/^\/api\/sync(?:\/|\?|$)/],
-        // Languages are cached on demand, never as part of the global precache.
+        // Languages and faction emblems are cached on demand.
         globPatterns: ['**/*.{js,css,html,woff2,ico,png,svg}'],
-        globIgnores: ['**/*.json']
+        globIgnores: ['**/*.json', '**/faction-emblems/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url, sameOrigin }) =>
+              sameOrigin &&
+              url.pathname.startsWith(new URL('faction-emblems/', self.location.href).pathname) &&
+              url.pathname.endsWith('.svg'),
+            method: 'GET',
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'faction-emblems',
+              cacheableResponse: { statuses: [200] }
+            }
+          }
+        ]
       },
       includeAssets: [
         'favicon.ico',

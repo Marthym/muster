@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shield } from 'lucide-react';
+import { FactionEmblem } from './faction-emblem';
 import { Link } from '@/lib/navigation';
 import type { depot } from '@depot/core';
 import { calculateCollectionPoints } from '@depot/core/utils/collection';
@@ -41,7 +41,7 @@ const CollectionRow: FC<{ collection: depot.Collection }> = ({ collection }) => 
           aria-hidden="true"
           className="grid size-16 shrink-0 place-items-center rounded-full border border-dashed border-[var(--faction-accent)] text-[var(--faction-accent)] sm:size-20"
         >
-          <Shield className="size-9 sm:size-12" />
+          <FactionEmblem factionId={collection.factionId} className="size-9 sm:size-12" />
         </span>
       </div>
     </Link>

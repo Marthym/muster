@@ -1,6 +1,6 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Shield } from 'lucide-react';
+import { FactionEmblem } from './faction-emblem';
 import { Link } from '@/lib/navigation';
 import type { depot } from '@depot/core';
 
@@ -26,7 +26,10 @@ const RosterRow: FC<Props> = ({ roster, invalid }) => {
       className="surface-card faction-card flex min-w-0 items-start gap-3 p-4 transition-colors duration-200 hover:border-border-accent focus-ring-primary"
       data-testid="roster-preview-card"
     >
-      <Shield aria-hidden="true" className="size-8 shrink-0 text-[var(--faction-accent)]" />
+      <FactionEmblem
+        factionId={roster.factionId}
+        className="size-8 shrink-0 text-[var(--faction-accent)]"
+      />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1">
           <span className="min-w-0 max-w-full break-words font-heading text-base leading-tight font-bold text-foreground">
