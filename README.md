@@ -8,8 +8,8 @@ A Warhammer 40,000 companion app powered by [Wahapedia](https://wahapedia.ru) da
 
 ## Requirements
 
-- Node.js >= 24.0.0 (CI pins Node 24)
-- pnpm >= 10.0.0
+- Node.js >= 26.0.0 (pinned to 26.15.1 in `.nvmrc`)
+- pnpm >= 12.0.0 (pinned to 12.30.1 in `package.json`)
 
 Install dependencies once:
 

@@ -1,12 +1,15 @@
 packages:
   - packages/*
 
-ignoredBuiltDependencies:
-  - '@parcel/watcher'
-  - '@tailwindcss/oxide'
-  - sharp
-  - workerd
+overrides:
+  ws@>=8.0.0 <8.21.0: '>=8.21.0'
+  undici@>=7.0.0 <7.28.0: '>=7.28.0'
+  serialize-javascript@<=7.0.2: '>=7.0.3'
 
-onlyBuiltDependencies:
-  - '@sentry/cli'
-  - esbuild
+allowBuilds:
+  '@parcel/watcher': false
+  '@sentry/cli': true
+  '@tailwindcss/oxide': false
+  esbuild: true
+  sharp: false
+  workerd: false

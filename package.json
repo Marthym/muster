@@ -16,23 +16,16 @@
     "dev:wrangler": "pnpm --filter @depot/core build && pnpm --filter @depot/sync build && pnpm --filter @depot/web build && wrangler pages dev packages/web/dist --port 8788 --compatibility-date=2026-08-06"
   },
   "devDependencies": {
-    "prettier": "^3.9.6",
-    "rimraf": "^6.1.3",
-    "typescript": "^7.0.2",
-    "wrangler": "^4.118.0"
+    "prettier": "3.10.3",
+    "rimraf": "6.1.6",
+    "typescript": "7.1.2",
+    "wrangler": "4.177.0"
   },
   "engines": {
-    "node": ">=24.0.0",
-    "pnpm": ">=10.0.0"
+    "node": ">=26.0.0",
+    "pnpm": ">=12.0.0"
   },
-  "packageManager": "pnpm@10.20.0+sha512.cf9998222162dd85864d0a8102e7892e7ba4ceadebbf5a31f9c2fce48dfce317a9c53b9f6464d1ef9042cba2e02ae02a9f7c143a2b438cd93c91840f0192b9dd",
-  "pnpm": {
-    "overrides": {
-      "ws@>=8.0.0 <8.21.0": ">=8.21.0",
-      "undici@>=7.0.0 <7.28.0": ">=7.28.0",
-      "serialize-javascript@<=7.0.2": ">=7.0.3"
-    }
-  },
+  "packageManager": "pnpm@12.30.1",
   "dependencies": {
     "@depot/core": "workspace:*",
     "@depot/sync": "workspace:*"
