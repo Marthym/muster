@@ -37,7 +37,7 @@ sources:
 
 ## Préparer le workspace
 
-Node.js 24 ou supérieur et pnpm 10 ou supérieur sont nécessaires.[^package]
+Node.js 26 ou supérieur et pnpm 12 ou supérieur sont nécessaires. Le dépôt fixe Node.js à 26.15.1 dans `.nvmrc` et pnpm à 12.30.1 dans `package.json`.[^package]
 
 ```sh
 pnpm install

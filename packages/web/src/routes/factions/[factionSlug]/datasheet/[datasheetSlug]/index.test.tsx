@@ -18,6 +18,7 @@ import i18n from '@/i18n';
 // Mock dependencies
 vi.mock('@/hooks/use-faction');
 vi.mock('@/hooks/use-datasheet');
+vi.mock('@/hooks/use-media-query', () => ({ default: () => false }));
 vi.mock('@/contexts/toast/context', { spy: true });
 // Mock react-router-dom params and navigation
 const mockNavigate = vi.fn();

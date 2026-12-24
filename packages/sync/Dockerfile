@@ -1,10 +1,10 @@
 # syntax=docker/dockerfile:1.7
 
-ARG NODE_IMAGE=node:26.13.1-alpine3.24
+ARG NODE_IMAGE=node:26.15.1-alpine3.24
 
 FROM ${NODE_IMAGE} AS build
 WORKDIR /app
-RUN npm install --global pnpm@10.20.0
+RUN npm install --global pnpm@12.30.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/core/package.json packages/core/
 COPY packages/sync/package.json packages/sync/

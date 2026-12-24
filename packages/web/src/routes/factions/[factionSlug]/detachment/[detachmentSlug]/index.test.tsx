@@ -7,6 +7,7 @@ import useFaction from '@/hooks/use-faction';
 import DetachmentPage from './index';
 
 vi.mock('@/hooks/use-faction');
+vi.mock('@/hooks/use-media-query', () => ({ default: () => false }));
 
 let params = { factionSlug: 'space-marines', detachmentSlug: 'gladius-task-force' };
 vi.mock('react-router-dom', async () => {

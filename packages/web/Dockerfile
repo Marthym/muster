@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1.7
 
-FROM node:26.13.1-alpine3.24 AS build
+FROM node:26.15.1-alpine3.24 AS build
 WORKDIR /app
-RUN npm install --global pnpm@10.20.0
+RUN npm install --global pnpm@12.30.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/cli/package.json packages/cli/
 COPY packages/core/package.json packages/core/
@@ -26,7 +26,7 @@ RUN pnpm --filter @depot/web build \
     && NODE_ENV=production node scripts/copy-data.mjs \
     && node -e "const index = require('./packages/web/dist/data/index.json'); if (!Array.isArray(index) || !index.length) throw new Error('Empty faction catalog');"
 
-FROM dhi.io/nginx:1.31.10-alpine3.24 AS production
+FROM dhi.io/nginx:1.31.11-alpine3.24 AS production
 COPY packages/web/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/packages/web/dist/ /usr/share/nginx/html/
 EXPOSE 80
