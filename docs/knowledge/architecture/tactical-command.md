@@ -29,7 +29,7 @@ sources:
 
 # Tactical Command
 
-L’accueil donne la priorité aux documents personnels. Les collections et les listes récentes occupent le haut du tableau de bord. L’annonce de traduction figure en fin de page, après les favoris. La fiche sur le [routage et l’état React](react-state.md) décrit les aperçus et la navigation sur mobile.[^home]
+L’accueil donne la priorité aux documents personnels. Les collections et les listes récentes occupent le haut du tableau de bord. L’annonce de traduction figure en fin de page, après les favoris.[^home] Le guide de développement local explique comment [mettre à jour l’annonce d’accueil](../operations/development.md#mettre-à-jour-lannonce-daccueil). La fiche sur le [routage et l’état React](react-state.md) décrit les aperçus et la navigation sur mobile.
 
 ## Maquettes validées le 22 décembre 2026
 

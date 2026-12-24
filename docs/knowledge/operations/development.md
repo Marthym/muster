@@ -8,7 +8,7 @@ verified:
   at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
-  at: '2026-12-22T14:18:40Z'
+  at: '2026-12-24T11:20:44Z'
 sources:
 - id: package
   resource: Dépôt Muster, fichier package.json
@@ -19,6 +19,18 @@ sources:
 - id: env
   resource: Dépôt Muster, fichier compose/pages.env.example
   title: compose/pages.env.example
+- id: home
+  resource: Dépôt Muster, fichier packages/web/src/routes/home/index.tsx
+  title: packages/web/src/routes/home/index.tsx
+- id: hero
+  resource: Dépôt Muster, fichier packages/web/src/routes/home/_components/hero.tsx
+  title: packages/web/src/routes/home/_components/hero.tsx
+- id: home-fr
+  resource: Dépôt Muster, fichier packages/web/src/locales/fr/home.json
+  title: packages/web/src/locales/fr/home.json
+- id: home-en
+  resource: Dépôt Muster, fichier packages/web/src/locales/en/home.json
+  title: packages/web/src/locales/en/home.json
 ---
 
 # Développement local
@@ -33,6 +45,17 @@ pnpm start
 ```
 
 `pnpm start` construit core et le CLI, génère les données, copie les fichiers et démarre Vite. Si les données existent déjà, `pnpm dev` suffit pour travailler sur le web.[^package]
+
+## Mettre à jour l’annonce d’accueil
+
+La section « Actualités » affiche une seule annonce après les favoris.[^home] Pour la remplacer, modifier le titre (`hero.title`) et le texte (`hero.description`) dans les deux fichiers de traduction.
+
+- Français [`packages/web/src/locales/fr/home.json`](../../../packages/web/src/locales/fr/home.json)[^home-fr]
+- Anglais [`packages/web/src/locales/en/home.json`](../../../packages/web/src/locales/en/home.json)[^home-en]
+
+Dans la description, les balises `<repo>…</repo>` rendent le texte qu’elles entourent cliquable. Le lien ouvre le dépôt GitHub. Pour changer sa destination ou l’icône de l’annonce, modifier le composant `Hero` dans `packages/web/src/routes/home/_components/hero.tsx`.[^hero]
+
+Depuis la racine du dépôt, lancer `pnpm check:translations`, puis `pnpm dev` pour vérifier l’affichage de l’annonce dans les deux langues.[^package] Pour la publier, [déployer une nouvelle version du web](release.md).
 
 ## Travailler sur la synchronisation
 
@@ -56,3 +79,7 @@ Voir l’[API de synchronisation](../sync/api.md) et le [stockage S3](../sync/s3
 [^package]: `package.json`
 [^compose]: `compose/README.fr.md`
 [^env]: `compose/pages.env.example`
+[^home]: `packages/web/src/routes/home/index.tsx`
+[^hero]: `packages/web/src/routes/home/_components/hero.tsx`
+[^home-fr]: `packages/web/src/locales/fr/home.json`
+[^home-en]: `packages/web/src/locales/en/home.json`
