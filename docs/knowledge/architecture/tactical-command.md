@@ -5,11 +5,20 @@ description: Choix visuels de Muster, maquettes de référence et règles de lis
 status: stable
 verified:
 - by: human:marthym
-  at: '2026-12-24T10:51:29Z'
+  at: '2026-12-24T18:19:21Z'
 generated:
   by: agent:codex
-  at: '2026-12-24T10:43:20Z'
+  at: '2026-12-24T18:17:11Z'
 sources:
+- id: roster
+  resource: Dépôt Muster, fichier packages/web/src/components/shared/roster-row.tsx
+  title: packages/web/src/components/shared/roster-row.tsx
+- id: label
+  resource: Dépôt Muster, fichier packages/web/src/components/shared/faction-label.tsx
+  title: packages/web/src/components/shared/faction-label.tsx
+- id: emblem
+  resource: Dépôt Muster, fichier packages/web/src/components/shared/faction-emblem.tsx
+  title: packages/web/src/components/shared/faction-emblem.tsx
 - id: styles
   resource: Dépôt Muster, fichier packages/web/src/styles/main.css
   title: packages/web/src/styles/main.css
@@ -45,7 +54,7 @@ Space Grotesk distingue les titres et le logotype. Inter sert aux textes, aux me
 
 `main.css` définit les couleurs des deux [thèmes](../preferences/settings.md). Pour une action principale, utiliser `bg-action-primary` et `text-action-ink`. Le cyan clair du thème sombre prend une teinte plus foncée sur fond clair. Les états de réussite, d’avertissement et d’erreur associent leur couleur à un libellé ou à une icône explicite.[^styles]
 
-Sur les cartes, `data-faction` porte le slug du catalogue ou, à défaut, le slug sauvegardé. La règle `faction-card` utilise `--faction-accent` pour le liseré, le motif et le pictogramme. Une faction inconnue hérite de `--fg-muted`. La carte affiche le nom de la faction, avec repli sur le slug puis l’identifiant. La préparation, la légalité, la sélection et le focus gardent leurs propres couleurs.[^styles][^cards]
+Sur les cartes, `data-faction` porte le slug du catalogue ou, à défaut, le slug sauvegardé. La règle `faction-card` utilise `--faction-accent` pour le liseré, le motif, le libellé et le blason. Une faction sans couleur dédiée hérite de `--fg-muted`. La préparation, la légalité, la sélection et le focus gardent leurs propres couleurs.[^styles][^cards][^roster]
 
 ### Palette des thèmes
 
@@ -101,6 +110,47 @@ Les accents de faction sont identiques en clair et en sombre. Le motif utilise 5
 | `adepta-sororitas` | `#D65C65` |
 | `chaos-space-marines`, `chaos-knights`, `chaos-daemons`, `death-guard`, `thousand-sons`, `world-eaters`, `emperor-s-children` | `#B84B4B` |
 
+### Blasons de faction
+
+Sur Accueil et Armées, `FactionLabel` affiche le nom de la faction en majuscules, précédé d’un hexagone. Si le nom manque, le libellé reprend le slug puis l’identifiant. Sur une liste, le nom du premier détachement reste en gris après le séparateur « · ». Le texte identifie la faction pour les lecteurs d’écran. L’hexagone, le blason et le bouclier de repli sont décoratifs.[^label][^roster]
+
+Dans `CollectionRow`, le blason occupe 36 px à droite dans le cercle pointillé, puis 48 px dès le seuil `sm`. Dans `RosterRow`, il occupe 32 px à gauche. Le bouclier utilise le même emplacement pendant le chargement et en cas d’échec. La carte conserve ses dimensions et son lien.[^cards][^roster][^emblem]
+
+Le SVG sert de masque CSS centré, sans répétition, avec `contain` pour conserver ses proportions. Le fond donne à la silhouette la couleur de la faction. Un halo radial statique de la même couleur, centré à 50 % horizontalement et 56 % verticalement, s’estompe autour du dessin. Son opacité vaut 18 % en clair et 32 % en sombre.[^styles][^emblem]
+
+#### Fichiers locaux
+
+Les 24 SVG d’origine proviennent de 40k.gallery et totalisaient 83 604 octets avant compression. Les fichiers locaux se trouvent dans `packages/web/public/faction-emblems/`. La table de `FactionEmblem` associe chaque identifiant du [catalogue](../reference/catalog.md) à son fichier. La casse compte, notamment pour `AdM`, `AoI` et `LoV`.[^emblem]
+
+| Identifiant | Faction | Fichier |
+| --- | --- | --- |
+| AC | Adeptus Custodes | `AC.svg` |
+| AdM | Adeptus Mechanicus | `AdM.svg` |
+| AS | Adepta Sororitas | `AS.svg` |
+| TL | Adeptus Titanicus | `TL.svg` |
+| AE | Aeldari | `AE.svg` |
+| AM | Astra Militarum | `AM.svg` |
+| CD | Chaos Daemons | `CD.svg` |
+| QT | Chaos Knights | `QT.svg` |
+| CSM | Chaos Space Marines | `CSM.svg` |
+| DG | Death Guard | `DG.svg` |
+| DRU | Drukhari | `DRU.svg` |
+| EC | Emperor’s Children | `EC.svg` |
+| GC | Genestealer Cults | `GC.svg` |
+| GK | Grey Knights | `GK.svg` |
+| AoI | Imperial Agents | `AoI.svg` |
+| QI | Imperial Knights | `QI.svg` |
+| LoV | Leagues of Votann | `LoV.svg` |
+| NEC | Necrons | `NEC.svg` |
+| ORK | Orks | `ORK.svg` |
+| SM | Space Marines | `SM.svg` |
+| TAU | T’au Empire | `TAU.svg` |
+| TS | Thousand Sons | `TS.svg` |
+| TYR | Tyranids | `TYR.svg` |
+| WE | World Eaters | `WE.svg` |
+
+Avant d’intégrer un dessin, vérifier sa silhouette, préserver le `viewBox` et les proportions, puis retirer les scripts, les références externes et les métadonnées inutiles. Les zones blanches qui doivent laisser voir le fond de la carte deviennent des évidements transparents. Pour remplacer un dessin, ajouter une révision au nom du fichier et mettre à jour la table afin que le [cache de la PWA](pwa.md#chargement-des-blasons) utilise la nouvelle URL.[^emblem]
+
 ## Contraste et mouvement
 
 Pour la [revue visuelle](../operations/testing.md), viser les seuils WCAG 2.2 AA de 4,5:1 pour le texte courant et de 3:1 pour le grand texte, les contours nécessaires à l’identification des contrôles et les indicateurs de focus. En mode sombre, utiliser `text-muted` pour les petits libellés sur `surface-elevated` et `surface-accent`. Sur ces fonds, `text-subtle` reste sous le seuil de 4,5:1.[^styles]
@@ -112,3 +162,6 @@ Les transitions interactives durent généralement 200 ms. Le fondu entre pages 
 [^cards]: `packages/web/src/components/shared/collection-row.tsx`
 [^logo]: `packages/web/public/muster-icon.svg`
 [^navigation]: `packages/web/src/lib/navigation.tsx`
+[^roster]: `packages/web/src/components/shared/roster-row.tsx`
+[^label]: `packages/web/src/components/shared/faction-label.tsx`
+[^emblem]: `packages/web/src/components/shared/faction-emblem.tsx`

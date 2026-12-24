@@ -2,6 +2,8 @@
 
 ## 2026-12-24
 
+- Validation des fiches [Tactical Command](architecture/tactical-command.md), [Application web progressive](architecture/pwa.md) et [Vérifications et tests](operations/testing.md).
+- Documentation des [blasons de faction](architecture/tactical-command.md#blasons-de-faction), de leur [chargement à la demande](architecture/pwa.md#chargement-des-blasons) et des [contrôles en production](operations/testing.md#vérification-des-blasons-de-faction).
 - Ajout de la procédure pour [mettre à jour l’annonce d’accueil](operations/development.md#mettre-à-jour-lannonce-daccueil).
 - Documentation du [rafraîchissement du catalogue avec Docker](operations/regenerate-data.md#sur-site-avec-docker) et de la [mise à jour du cache dans le navigateur](architecture/catalog-update.md).
 - Ajout de la fiche [Tactical Command](architecture/tactical-command.md) et des maquettes du tableau de bord et du logo.
