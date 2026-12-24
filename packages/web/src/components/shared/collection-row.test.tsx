@@ -39,7 +39,9 @@ describe('CollectionRow', () => {
     const card = screen.getByRole('link', { name: /My Tyranids/ });
     expect(card).toHaveAttribute('href', '/collections/collection');
     expect(card).toHaveAttribute('data-faction', 'tyranids');
-    expect(card).toHaveTextContent('Tyranids');
+    const faction = screen.getByText('Tyranids');
+    expect(faction).toHaveClass('text-[var(--faction-accent)]');
+    expect(faction.querySelector('.lucide-hexagon')).toHaveAttribute('aria-hidden', 'true');
     expect(card).toHaveTextContent('750 PTS');
     const progress = screen.getByRole('progressbar', { name: '50% ready' });
     expect(progress).toHaveAttribute('aria-valuenow', '50');

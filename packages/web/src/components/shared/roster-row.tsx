@@ -1,6 +1,7 @@
 import type { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FactionEmblem } from './faction-emblem';
+import { FactionLabel } from './faction-label';
 import { Link } from '@/lib/navigation';
 import type { depot } from '@depot/core';
 
@@ -42,9 +43,8 @@ const RosterRow: FC<Props> = ({ roster, invalid }) => {
           )}
         </div>
         <div className="mt-1 break-words text-xs font-medium text-muted">
-          {[roster.faction?.name || roster.factionSlug || roster.factionId, detachments[0]?.name]
-            .filter(Boolean)
-            .join(' · ')}
+          <FactionLabel source={roster} />
+          {detachments[0]?.name && ` · ${detachments[0].name}`}
         </div>
       </div>
       <div className="shrink-0 text-right">
