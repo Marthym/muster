@@ -468,6 +468,11 @@ span.hi_custom {
 .faction-card {
   border-left: 3px solid var(--faction-accent);
 }
+@media (hover: hover) {
+  .faction-card:hover {
+    border-color: var(--faction-accent);
+  }
+}
 .faction-card[data-faction='tyranids'] {
   --faction-accent: #ac79e5;
 }
