@@ -2,7 +2,10 @@
 type: Runbook
 title: Déploiement et validation de la synchronisation
 description: Topologies SaaS et sur site, conditions S3 et preuves requises avant ouverture.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:29:23Z'

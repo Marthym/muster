@@ -2,7 +2,10 @@
 type: Process
 title: Réception distante et cache ETag
 description: Lecture progressive des documents distants après le rapprochement initial.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:28:29Z'

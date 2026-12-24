@@ -2,7 +2,10 @@
 type: Domain Concept
 title: Liste d’armée (roster)
 description: Document personnel décrivant une armée composée pour une taille de bataille donnée.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

@@ -2,7 +2,10 @@
 type: Process
 title: Partage et duplication d’une liste
 description: Production du texte de partage et duplication indépendante d’une liste.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

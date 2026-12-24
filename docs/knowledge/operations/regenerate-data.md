@@ -2,7 +2,10 @@
 type: Runbook
 title: Régénération des données de jeu
 description: Commandes pour reconstruire le catalogue depuis les CSV en cache ou depuis Wahapedia.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

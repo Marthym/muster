@@ -2,7 +2,10 @@
 type: Reference
 title: Décisions d’architecture de la synchronisation
 description: Choix structurants et limites retenus pour synchroniser un jeu personnel entre appareils.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:29:23Z'

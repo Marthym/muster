@@ -2,7 +2,10 @@
 type: Domain Concept
 title: Détachement
 description: Ensemble de règles, de stratagèmes et d’optimisations applicable à une liste d’armée.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

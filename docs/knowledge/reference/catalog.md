@@ -2,7 +2,10 @@
 type: Data Contract
 title: Catalogue JSON
 description: Structure des fichiers statiques consommés par la PWA.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

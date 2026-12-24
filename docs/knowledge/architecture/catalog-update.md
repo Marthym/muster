@@ -2,7 +2,10 @@
 type: Process
 title: Actualisation du catalogue et rebind
 description: Invalidation du cache de jeu et rapprochement des sélections sauvegardées avec le référentiel courant.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

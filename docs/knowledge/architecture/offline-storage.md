@@ -2,7 +2,10 @@
 type: Component
 title: Persistance IndexedDB
 description: Stockage navigateur du catalogue, des documents personnels et de leur suivi de synchronisation.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:29:23Z'

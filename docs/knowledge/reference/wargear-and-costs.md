@@ -2,7 +2,10 @@
 type: Domain Concept
 title: Armement et coûts d’unité
 description: Profils d’armes, choix d’équipement et paliers de coût associés aux fiches.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'
