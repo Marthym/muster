@@ -22,7 +22,7 @@ const Hero: FC = () => {
               repo: (
                 <a
                   className="text-accent underline underline-offset-2 focus-ring-primary"
-                  href="https://github.com/fjlaubscher/depot"
+                  href="https://github.com/Marthym/muster"
                   target="_blank"
                   rel="noreferrer"
                 />

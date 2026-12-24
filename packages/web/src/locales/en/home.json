@@ -4,8 +4,8 @@
   "bookmarkCount_other": "{{count, number}} bookmarks",
   "documentTitle": "Muster - Offline Warhammer 40,000 Companion",
   "hero": {
-    "title": "Muster now speaks French",
-    "description": "More languages, French first. Thanks to @Marthym (PR #79), Muster's first community contribution. <repo>Help translate another?</repo>"
+    "title": "Muster, a fork of Depot",
+    "description": "New design inspired by the Tactical Command style<br/>Data sync across devices<br/><repo>Muster on GitHub</repo>"
   },
   "recentRosters": "Recent rosters",
   "collections": "My collections",

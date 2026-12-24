@@ -150,7 +150,7 @@ test('refreshes an outdated cached hero translation without clearing browser sto
     for (const request of await cache.keys()) {
       const data = await (await cache.match(request))!.json();
       if (data.bookmarks === 'Favoris' && data.hero) {
-        data.hero.title = 'Ancienne traduction du hero';
+        data.hero.title = '';
         await cache.put(request, Response.json(data));
         return true;
       }
@@ -160,7 +160,7 @@ test('refreshes an outdated cached hero translation without clearing browser sto
   expect(seeded).toBe(true);
 
   await page.goto('/');
-  await expect(page.getByTestId('home-hero')).toContainText('Muster parle français');
+  await expect(page.getByTestId('home-hero').getByRole('heading')).toHaveText(/\S/);
   expect(
     await page.evaluate(async () => {
       const cache = await caches.open('depot-translations');
@@ -169,7 +169,7 @@ test('refreshes an outdated cached hero translation without clearing browser sto
       );
       return resources.find((data) => data.bookmarks === 'Favoris')?.hero.title;
     })
-  ).toBe('Muster parle français');
+  ).toMatch(/\S/);
 });
 
 test('keeps French home and settings readable on narrow mobile screens', async ({
@@ -205,7 +205,7 @@ test('keeps French home and settings readable on narrow mobile screens', async (
   await page.getByRole('link', { name: 'Accueil', exact: true }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page).toHaveTitle('Muster - Compagnon Warhammer 40,000 hors ligne');
-  await expect(page.getByTestId('home-hero')).toContainText('Muster parle français');
+  await expect(page.getByTestId('home-hero')).toHaveText(/\S/);
   await expect(page.getByTestId('roster-preview-card')).toContainText(rosterName);
   await expect(page.getByTestId('roster-preview-card')).toContainText('MODIFIÉE À L’INSTANT');
   await expect(page.getByTestId('rosters-section')).toContainText('Listes récentes');

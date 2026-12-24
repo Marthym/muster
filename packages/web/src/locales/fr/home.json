@@ -4,8 +4,8 @@
   "bookmarkCount_other": "{{count, number}} favoris",
   "documentTitle": "Muster - Compagnon Warhammer 40,000 hors ligne",
   "hero": {
-    "title": "Muster parle français",
-    "description": "Plusieurs langues, le français en premier. Merci à @Marthym (PR #79), première contribution communautaire. <repo>Envie d’en traduire une autre ?</repo>"
+    "title": "Muster, un fork de Depot",
+    "description": "Nouveau design inspiré du style Tactical Command<br/>Synchronisation des données sur plusieurs appareils<br/><repo>Dépôt GitHub de Muster</repo>"
   },
   "recentRosters": "Listes récentes",
   "collections": "Mes collections",
