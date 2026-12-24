@@ -5,10 +5,10 @@ description: Structure des fichiers statiques consommés par la PWA.
 status: stable
 verified:
 - by: human:marthym
-  at: '2026-12-24T10:51:29Z'
+  at: '2026-12-24T11:10:11Z'
 generated:
   by: agent:codex
-  at: '2026-12-22T14:18:40Z'
+  at: '2026-12-24T11:05:21Z'
 sources:
 - id: cli
   resource: Dépôt Muster, fichier packages/cli/src/index.ts
@@ -22,6 +22,12 @@ sources:
 - id: generation
   resource: Dépôt Muster, fichier packages/cli/src/generate-data.ts
   title: packages/cli/src/generate-data.ts
+- id: docker
+  resource: Dépôt Muster, fichier packages/web/Dockerfile
+  title: packages/web/Dockerfile
+- id: nginx
+  resource: Dépôt Muster, fichier packages/web/nginx.conf
+  title: packages/web/nginx.conf
 ---
 
 # Catalogue JSON
@@ -39,7 +45,11 @@ Le manifeste donne le chemin de chaque fiche et l’index celui de chaque manife
 
 `copy-data.mjs` copie l’arborescence dans `packages/web/dist/data/` et, hors mode production, dans `packages/web/public/data/`. La PWA sert ces données sous `/data/`. Elle les utilise ensuite pour alimenter son [cache local](../architecture/offline-storage.md).[^copy]
 
+Sur site, l’image `muster-web` contient le catalogue dans `/usr/share/nginx/html/data/`. Nginx sert ces fichiers sous `/data/` et renvoie une erreur 404 si le fichier demandé manque. Pour changer de version, suivre la [procédure de mise à jour avec Docker](../operations/regenerate-data.md#sur-site-avec-docker).[^docker][^nginx]
+
 [^cli]: `packages/cli/src/index.ts`
 [^types]: `packages/core/src/types/depot.ts`
 [^copy]: `scripts/copy-data.mjs`
 [^generation]: `packages/cli/src/generate-data.ts`
+[^docker]: `packages/web/Dockerfile`
+[^nginx]: `packages/web/nginx.conf`

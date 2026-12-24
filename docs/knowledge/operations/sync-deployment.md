@@ -5,10 +5,10 @@ description: Topologies SaaS et sur site, conditions S3 et preuves requises avan
 status: stable
 verified:
 - by: human:marthym
-  at: '2026-12-24T10:51:29Z'
+  at: '2026-12-24T11:10:11Z'
 generated:
   by: agent:codex
-  at: '2026-12-22T14:29:23Z'
+  at: '2026-12-24T11:05:21Z'
 sources:
 - id: epic
   resource: Dépôt Muster, fichier docs/epics/muster-synchronisation.md
@@ -55,6 +55,8 @@ sources:
 | Sur site | Conteneur nginx | Adaptateur Node | Keycloak | SeaweedFS |
 
 Les deux topologies utilisent `@depot/sync`. Sur site, `packages/sync/Dockerfile` exécute `dist/node.js` sur le port 8789. Le conteneur web sert le build avec nginx et transmet `/api/sync` au service `sync:8789`. Les autres chemins d’API, d’assets et de données ne retombent pas sur l’app shell.[^node][^syncimage][^webimage][^nginx]
+
+Pour mettre à jour les données de jeu sur site, suivre la [procédure de régénération du catalogue avec Docker](regenerate-data.md#sur-site-avec-docker).
 
 Configurer le fournisseur d’identité de façon cohérente au build web et côté serveur. Utiliser une origine publique exacte, une terminaison HTTPS et un bucket privé. Pour R2, configurer la région `auto`. Les secrets S3 restent hors du build web.[^compose][^epic]
 
