@@ -1,6 +1,6 @@
 # OIDC local
 
-Prérequis : Node 24, pnpm 10 et Docker Compose. Depuis la racine :
+Prérequis : Node.js ≥ 26, pnpm ≥ 12 et Docker Compose. Depuis la racine :
 
 ```sh
 docker compose -f compose/docker-compose.yaml config --quiet

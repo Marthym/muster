@@ -1,6 +1,6 @@
 # Local OIDC
 
-Prerequisites: Node 24, pnpm 10, and Docker Compose. From the repository root:
+Prerequisites: Node.js ≥ 26, pnpm ≥ 12, and Docker Compose. From the repository root:
 
 ```sh
 docker compose -f compose/docker-compose.yaml config --quiet

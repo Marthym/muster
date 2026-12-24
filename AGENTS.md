@@ -38,7 +38,7 @@ Le dépôt Muster est organisé en workspace pnpm. Les packages utilisent le pr�
 
 ## Développement et vérifications
 
-- Node.js ≥ 24 et pnpm ≥ 10 (version exacte dans le `package.json` racine).
+- Node.js ≥ 26 et pnpm ≥ 12. Les versions exactes figurent dans `.nvmrc` pour Node.js, dans `package.json` pour pnpm et dans `.tool-versions` pour asdf.
 - `pnpm start` construit core et le CLI, régénère les données, puis démarre le web. Si les données existent déjà, utiliser `pnpm dev`.
 - `pnpm regen-data` réutilise les CSV en cache quand ils sont complets. `pnpm refresh-data` force leur téléchargement et remplace le cache précédent. Voir `docs/knowledge/operations/regenerate-data.md`.
 - `pnpm build` construit les packages et le catalogue. Le script `scripts/copy-data.mjs` remplace les répertoires cibles de données.

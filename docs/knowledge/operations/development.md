@@ -39,6 +39,8 @@ sources:
 
 Node.js 26 ou supérieur et pnpm 12 ou supérieur sont nécessaires. Le dépôt fixe Node.js à 26.15.1 dans `.nvmrc` et pnpm à 12.30.1 dans `package.json`.[^package]
 
+Avec asdf et les plugins `nodejs` et `pnpm`, lancer `asdf install` à la racine du dépôt pour installer les versions indiquées dans `.tool-versions`.
+
 ```sh
 pnpm install
 pnpm start
