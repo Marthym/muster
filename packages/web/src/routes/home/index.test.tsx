@@ -232,6 +232,11 @@ describe('Home', () => {
     expect(screen.getByLabelText('1 bookmark')).toHaveTextContent('1');
     expect(screen.getByRole('region', { name: '1 bookmark' })).toBeInTheDocument();
     expect(screen.getByTestId('roster-preview-card')).toHaveTextContent('1,234/2,000');
+    const faction = within(screen.getByTestId('roster-preview-card')).getByText('Space Marines');
+    expect(faction.querySelector('.lucide-hexagon')).toHaveAttribute('aria-hidden', 'true');
+    expect(screen.getByTestId('roster-preview-card')).toHaveTextContent(
+      'Space Marines · Gladius Task Force'
+    );
     expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('0 PTS');
 
     await act(async () => {

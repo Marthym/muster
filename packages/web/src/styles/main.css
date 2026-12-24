@@ -465,6 +465,29 @@ span.hi_custom {
   );
   background-size: 100% 100%;
 }
+.faction-emblem {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+.faction-emblem::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(ellipse at 50% 56%, var(--faction-accent), transparent 62%);
+  opacity: 0.18;
+}
+.dark .faction-emblem::before {
+  opacity: 0.32;
+}
+.faction-emblem-mask {
+  display: block;
+  height: 100%;
+  background-color: var(--faction-accent);
+  mask-position: center;
+  mask-size: contain;
+  mask-repeat: no-repeat;
+}
 .faction-card {
   border-left: 3px solid var(--faction-accent);
 }

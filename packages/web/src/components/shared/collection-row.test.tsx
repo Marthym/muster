@@ -39,7 +39,9 @@ describe('CollectionRow', () => {
     const card = screen.getByRole('link', { name: /My Tyranids/ });
     expect(card).toHaveAttribute('href', '/collections/collection');
     expect(card).toHaveAttribute('data-faction', 'tyranids');
-    expect(card).toHaveTextContent('Tyranids');
+    const faction = screen.getByText('Tyranids');
+    expect(faction).toHaveClass('text-[var(--faction-accent)]');
+    expect(faction.querySelector('.lucide-hexagon')).toHaveAttribute('aria-hidden', 'true');
     expect(card).toHaveTextContent('750 PTS');
     const progress = screen.getByRole('progressbar', { name: '50% ready' });
     expect(progress).toHaveAttribute('aria-valuenow', '50');
@@ -48,6 +50,10 @@ describe('CollectionRow', () => {
 
   it('handles an unhydrated empty collection', () => {
     render(<CollectionRow collection={collection} />, { wrapper: TestWrapper });
+    expect(screen.getByTestId('collection-preview-card').querySelector('img')).toHaveAttribute(
+      'src',
+      `${import.meta.env.BASE_URL}faction-emblems/TYR.svg`
+    );
     expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('TYR');
     expect(screen.getByTestId('collection-preview-card')).toHaveTextContent('0 PTS');
     expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '0');
