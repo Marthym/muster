@@ -2,7 +2,10 @@
 type: Component
 title: Identité de synchronisation
 description: Connexion facultative et dérivation du compte à partir d’un jeton vérifié.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:28:29Z'

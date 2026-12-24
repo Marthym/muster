@@ -16,6 +16,7 @@ AUTH_BUILD_ARGS = $(error AUTH_PROVIDER must be google or keycloak)
 endif
 
 build:
+	pnpm refresh-data
 	docker build -f packages/web/Dockerfile \
 		--build-arg VITE_SYNC_AUTH_PROVIDER="$(AUTH_PROVIDER)" \
 		$(AUTH_BUILD_ARGS) \

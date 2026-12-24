@@ -2,7 +2,10 @@
 type: Runbook
 title: Développement local
 description: Démarrage de la PWA, du runtime Pages et des services locaux.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

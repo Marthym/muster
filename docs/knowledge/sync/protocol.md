@@ -2,7 +2,10 @@
 type: Data Contract
 title: Protocole de synchronisation
 description: Échange versionné des listes, collections, favoris et préférence de langue.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:28:29Z'

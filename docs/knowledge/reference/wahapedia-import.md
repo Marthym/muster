@@ -2,7 +2,10 @@
 type: Process
 title: Import Wahapedia
 description: Téléchargement des CSV de la 11e édition et conversion en données structurées.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:18:40Z'

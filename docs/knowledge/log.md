@@ -1,5 +1,11 @@
 # Journal du corpus
 
+## 2026-12-24
+
+- Documentation du [rafraîchissement du catalogue avec Docker](operations/regenerate-data.md#sur-site-avec-docker) et de la [mise à jour du cache dans le navigateur](architecture/catalog-update.md).
+- Ajout de la fiche [Tactical Command](architecture/tactical-command.md) et des maquettes du tableau de bord et du logo.
+- Documentation de la navigation, des aperçus de documents, du thème et des ressources hors ligne. Précisions sur les barres de préparation et de points et sur la vérification de la PWA avec Playwright.
+
 ## 2026-12-22
 
 - Enrichissement à partir de l’epic de synchronisation et des dossiers Superpowers : décisions d’architecture, sécurité, file durable, réception, limites et déploiement.

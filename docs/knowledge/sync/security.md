@@ -2,7 +2,10 @@
 type: Reference
 title: Frontière d’accès et limites de sécurité
 description: Contrôles de la passerelle, isolation des comptes et risques résiduels.
-status: draft
+status: stable
+verified:
+- by: human:marthym
+  at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
   at: '2026-12-22T14:28:29Z'
