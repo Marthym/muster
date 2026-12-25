@@ -76,7 +76,7 @@ Pour le contrôle manuel dans Chromium, servir un build de production à la raci
 4. Hors ligne, afficher une faction jamais consultée. Vérifier le bouclier de repli. En ligne, faire renvoyer une réponse 404 par le serveur pour un autre SVG. Le bouclier reste visible et le cache ne contient pas cette réponse.
 5. Comparer les cartes sur mobile et ordinateur, en clair et en sombre, à cache froid puis chaud. Vérifier le halo et les évidements à 32, 36 et 48 px. Relever le délai d’apparition des cartes et les décalages de mise en page. Comparer les dimensions et la position des cartes avant et après le chargement des blasons.
 
-Pour mesurer le surcoût du JavaScript et du CSS, comparer les fichiers de `assets/` de deux builds de production dans des répertoires temporaires, avec l’envoi à Sentry désactivé et les mêmes paramètres de compression. Lors du contrôle du 24 décembre 2026, le build avec blasons ajoutait 324 octets de JavaScript et 142 octets de CSS en Brotli. Les trois SVG `AC`, `SM` et `TYR` ont transféré 4 339 octets en gzip à froid et zéro octet au rechargement. Ces mesures précèdent l’ajout de l’hexagone au libellé de faction.
+Pour mesurer le surcoût du JavaScript et du CSS, comparer les fichiers de `assets/` de deux builds de production dans des répertoires temporaires, avec les mêmes paramètres de compression. Lors du contrôle du 24 décembre 2026, le build avec blasons ajoutait 324 octets de JavaScript et 142 octets de CSS en Brotli. Les trois SVG `AC`, `SM` et `TYR` ont transféré 4 339 octets en gzip à froid et zéro octet au rechargement. Ces mesures précèdent l’ajout de l’hexagone au libellé de faction.
 
 ### Vérification hors ligne
 

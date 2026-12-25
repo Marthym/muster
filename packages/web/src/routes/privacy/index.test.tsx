@@ -24,6 +24,5 @@ it('explains optional sync and local deletion in both languages', async () => {
   expect(screen.getByRole('heading', { name: 'Synchronisation facultative' })).toBeInTheDocument();
   expect(screen.getByText(/Les copies sur le serveur restent/)).toBeInTheDocument();
   expect(screen.getByText(/25 décembre 2026/)).toBeInTheDocument();
-  expect(screen.getByText('*.ingest.sentry.io').tagName).toBe('CODE');
-  expect(screen.getByRole('link', { name: 'Sentry' })).toHaveAttribute('href', 'https://sentry.io');
+  expect(screen.getByText(/Les jetons restent en mémoire/)).toBeInTheDocument();
 });

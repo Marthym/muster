@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
-import { afterEach, beforeAll, beforeEach, vi } from 'vitest';
+import { afterEach, beforeEach, vi } from 'vitest';
 import i18n from './i18n';
 
 const translations = import.meta.glob('./locales/*/*.json', { eager: true, import: 'default' });
@@ -8,12 +8,6 @@ for (const [path, resources] of Object.entries(translations)) {
   const [, , language, file] = path.split('/');
   i18n.addResourceBundle(language, file.replace('.json', ''), resources);
 }
-
-beforeAll(() => {
-  if (!import.meta.env.VITE_APP_VERSION) {
-    (import.meta.env as Record<string, string>).VITE_APP_VERSION = 'test';
-  }
-});
 
 // jsdom does not implement <dialog> showModal/close.
 HTMLDialogElement.prototype.showModal ??= function () {

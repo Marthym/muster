@@ -16,6 +16,8 @@ COPY packages/web/ packages/web/
 COPY scripts/copy-data.mjs scripts/
 RUN pnpm --filter @depot/cli... build
 
+ARG VITE_APP_COMMIT
+ARG VITE_APP_COMMIT_DATE
 ARG VITE_SYNC_AUTH_PROVIDER
 ARG VITE_GOOGLE_CLIENT_ID
 ARG VITE_KEYCLOAK_URL

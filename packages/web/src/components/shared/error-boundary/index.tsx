@@ -35,9 +35,6 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBound
 
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     console.error('Error caught by boundary:', error, errorInfo);
-    void import('@/sentry').then(({ Sentry }) =>
-      Sentry.captureException(error, { extra: { componentStack: errorInfo.componentStack } })
-    );
   }
 
   render() {

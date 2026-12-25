@@ -1,9 +1,8 @@
 import { defineConfig, loadEnv } from 'vite';
-import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { sentryVitePlugin } from '@sentry/vite-plugin';
-import { getAppBasePath, getViteBasePath } from './src/utils/paths.js';
+import { getViteBasePath } from './src/utils/paths.js';
 
 // Workbox serializes the route callback for the service worker.
 declare const self: { location: URL };
@@ -11,16 +10,21 @@ declare const self: { location: URL };
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
-  const enableSentryUpload =
-    !!env.VITE_SENTRY_AUTH_TOKEN &&
-    !!env.VITE_SENTRY_ORG &&
-    !!env.VITE_SENTRY_PROJECT &&
-    !!env.VITE_SENTRY_RELEASE;
-
-  const basePath = getAppBasePath(env.VITE_APP_BASE_PATH);
-  const urlPrefix = basePath ? `~${basePath}/` : '~/';
-
-  const distPath = resolve(process.cwd(), 'dist');
+  const commit = env.VITE_APP_COMMIT || env.CF_PAGES_COMMIT_SHA || env.GITHUB_SHA;
+  let hash = commit?.slice(0, 7);
+  let date = env.VITE_APP_COMMIT_DATE;
+  if (!hash || !date) {
+    const revision = spawnSync(
+      'git',
+      ['log', '-1', '--format=%h %cs', '--end-of-options', commit || 'HEAD'],
+      { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }
+    );
+    if (revision.status === 0) {
+      const [gitHash, gitDate] = revision.stdout.trim().split(' ');
+      hash ||= gitHash;
+      date ||= gitDate;
+    }
+  }
 
   const plugins = [
     react(),
@@ -116,32 +120,13 @@ export default defineConfig(({ mode }) => {
     })
   ];
 
-  if (enableSentryUpload) {
-    plugins.push(
-      sentryVitePlugin({
-        debug: true,
-        org: env.VITE_SENTRY_ORG,
-        project: env.VITE_SENTRY_PROJECT,
-        authToken: env.VITE_SENTRY_AUTH_TOKEN,
-        release: {
-          name: env.VITE_SENTRY_RELEASE,
-          create: true,
-          deploy: { env: env.VITE_SENTRY_ENVIRONMENT || 'production' }
-        },
-        sourcemaps: {
-          assets: [`${distPath}/**`],
-          rewriteSources: (source) => `${urlPrefix}${source}`
-        }
-      })
-    );
-  }
-
   return {
     base: getViteBasePath(env.VITE_APP_BASE_PATH),
     resolve: { tsconfigPaths: true },
     plugins,
-    build: {
-      sourcemap: enableSentryUpload
+    define: {
+      'import.meta.env.VITE_APP_COMMIT': JSON.stringify(hash || ''),
+      'import.meta.env.VITE_APP_COMMIT_DATE': JSON.stringify(date || '')
     }
   };
 });

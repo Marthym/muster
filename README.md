@@ -162,22 +162,10 @@ All cross-package helpers live in `@depot/core/src/utils`; web code should not i
 
 ---
 
-## Observability (Sentry)
+## Build identification
 
-The web client can report unhandled errors to Sentry.
-
-Frontend env vars:
-
-- `VITE_SENTRY_DSN` – Sentry client DSN
-- `VITE_SENTRY_ENVIRONMENT` (optional) – display environment name; defaults to build mode
-
-CI / build env vars (for source maps):
-
-- `SENTRY_AUTH_TOKEN`
-- `SENTRY_ORG`
-- `SENTRY_PROJECT`
-
-When deploying (e.g. Cloudflare Pages), configure matching environment variables/secrets so the build step can upload source maps and the runtime can send events.
+Muster displays the short commit hash and the committer date (YYYY-MM-DD) from Git at build time.
+For builds without Git history, pass `VITE_APP_COMMIT` and `VITE_APP_COMMIT_DATE` as environment variables or Docker build arguments.
 
 ---
 

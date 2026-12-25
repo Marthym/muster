@@ -1,5 +1,5 @@
 import AppLayout from '@/components/layout';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 const PrivacyPolicy = () => {
   const { t } = useTranslation('pages');
@@ -33,27 +33,6 @@ const PrivacyPolicy = () => {
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold text-foreground">{t('privacy.errorsTitle')}</h2>
-          <p className="text-sm text-body">
-            <Trans
-              ns="pages"
-              i18nKey="privacy.errors"
-              components={{
-                sentry: (
-                  <a
-                    className="underline text-accent"
-                    href="https://sentry.io"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  />
-                )
-              }}
-            />
-          </p>
-          <p className="text-sm text-body">{t('privacy.errorPurpose')}</p>
-        </section>
-
-        <section className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-foreground">{t('privacy.analyticsTitle')}</h2>
           <p className="text-sm text-body">{t('privacy.analytics')}</p>
         </section>
@@ -64,9 +43,6 @@ const PrivacyPolicy = () => {
             <li>{t('privacy.clear')}</li>
             <li>{t('privacy.erase')}</li>
             <li>{t('privacy.remote')}</li>
-            <li>
-              <Trans ns="pages" i18nKey="privacy.block" components={{ domain: <code /> }} />
-            </li>
           </ul>
         </section>
 

@@ -15,7 +15,6 @@ import { initializeAuth, isAuthCallback } from './auth';
 import './i18n';
 
 if (isAuthCallback()) await initializeAuth().catch(() => {});
-void import('./sentry');
 
 initPwaInstall();
 
