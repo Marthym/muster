@@ -8,10 +8,10 @@ A Warhammer 40,000 companion app powered by [Wahapedia](https://wahapedia.ru) da
 
 ## Requirements
 
-- Node.js >= 26.0.0 (pinned to 26.15.1 in `.nvmrc`)
-- pnpm >= 12.0.0 (pinned to 12.30.1 in `package.json`)
+- Node.js >= 26.0.0
+- pnpm >= 12.0.0
 
-If you use asdf with the `nodejs` and `pnpm` plugins, run `asdf install` from the repository root to install the versions listed in `.tool-versions`.
+With the asdf `nodejs` and `pnpm` plugins installed, run `asdf install` from the repository root to install the versions pinned in `.tool-versions` (Node.js 26.15.1 and pnpm 12.30.1).
 
 Install dependencies once:
 

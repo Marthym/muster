@@ -10,6 +10,9 @@ generated:
   by: agent:codex
   at: '2026-12-24T11:20:44Z'
 sources:
+- id: tool-versions
+  resource: Dépôt Muster, fichier .tool-versions
+  title: .tool-versions
 - id: package
   resource: Dépôt Muster, fichier package.json
   title: package.json
@@ -37,7 +40,7 @@ sources:
 
 ## Préparer le workspace
 
-Node.js 26 ou supérieur et pnpm 12 ou supérieur sont nécessaires. Le dépôt fixe Node.js à 26.15.1 dans `.nvmrc` et pnpm à 12.30.1 dans `package.json`.[^package]
+Node.js 26 ou supérieur et pnpm 12 ou supérieur sont nécessaires.[^package] Le fichier `.tool-versions` fixe les versions utilisées par asdf à Node.js 26.15.1 et pnpm 12.30.1.[^tool-versions]
 
 Avec asdf et les plugins `nodejs` et `pnpm`, lancer `asdf install` à la racine du dépôt pour installer les versions indiquées dans `.tool-versions`.
 
@@ -78,6 +81,7 @@ Wrangler sert le web construit et les fonctions Pages sur le port 8788. Dans un 
 
 Voir l’[API de synchronisation](../sync/api.md) et le [stockage S3](../sync/s3-storage.md).
 
+[^tool-versions]: `.tool-versions`
 [^package]: `package.json`
 [^compose]: `compose/README.fr.md`
 [^env]: `compose/pages.env.example`
