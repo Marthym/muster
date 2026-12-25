@@ -12,7 +12,8 @@ Consulter `docs/knowledge/operations/testing.md` pour les contrôles du workspac
 Pour préserver la réactivité du poste de développement et respecter les limites de `codex.slice` :
 
 - Exécuter les suites de tests séquentiellement, y compris entre packages. Ne pas lancer Vitest et Playwright simultanément.
-- Limiter Vitest à deux workers avec `--maxWorkers=2` et Playwright à un worker avec `--workers=1`, y compris pour les relances et les suites complètes.
+- **Exécuter un seul test Playwright à la fois**, y compris pour les relances et les suites complètes. Toujours utiliser `--workers=1` et attendre la fin de toute commande Playwright en cours avant d’en lancer une autre.
+- Limiter Vitest à deux workers avec `--maxWorkers=2`, y compris pour les relances et les suites complètes.
 - Définir `UV_THREADPOOL_SIZE=2` pour les commandes de test. Pour les vérifications récursives pnpm, utiliser `--workspace-concurrency=1`.
 - Sous Linux, si la charge CPU est élevée, limiter également les commandes à deux processeurs logiques autorisés avec `taskset` (par exemple `taskset -c 0-1` sur le poste de développement actuel).
 - En cas de manque de mémoire ou de threads, réduire la concurrence à un worker et relancer une suite ciblée avant d’élargir.
