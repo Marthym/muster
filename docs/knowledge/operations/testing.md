@@ -8,7 +8,7 @@ verified:
   at: '2026-12-24T18:19:21Z'
 generated:
   by: agent:codex
-  at: '2026-12-24T18:17:11Z'
+  at: '2026-12-25T11:08:35Z'
 sources:
 - id: emblemtests
   resource: Dépôt Muster, fichier packages/web/src/components/shared/faction-emblem.test.tsx
@@ -25,9 +25,6 @@ sources:
 - id: playwright
   resource: Dépôt Muster, fichier packages/web/playwright.config.ts
   title: packages/web/playwright.config.ts
-- id: ci
-  resource: Dépôt Muster, fichier .github/workflows/ci.yml
-  title: .github/workflows/ci.yml
 - id: tactical
   resource: Dépôt Muster, fichier packages/web/e2e/tactical-command.spec.ts
   title: packages/web/e2e/tactical-command.spec.ts
@@ -44,7 +41,7 @@ pnpm test
 pnpm check:translations
 ```
 
-Les tests Vitest peuvent être ciblés par package. Par exemple, pour rejouer uniquement les contrôles de légalité des listes, utiliser `pnpm --filter @depot/core test -- src/utils/roster-legality.test.ts`. Le workflow CI fixe les vérifications automatisées.[^ci]
+Les tests Vitest peuvent être ciblés par package. Par exemple, pour rejouer uniquement les contrôles de légalité des listes, utiliser `pnpm --filter @depot/core test -- src/utils/roster-legality.test.ts`.
 
 Les tests de navigation utilisent Playwright.[^web][^playwright]
 
@@ -98,7 +95,6 @@ Le test attend que le service worker contrôle la page, crée une liste et visit
 [^package]: `package.json`
 [^web]: `packages/web/package.json`
 [^playwright]: `packages/web/playwright.config.ts`
-[^ci]: `.github/workflows/ci.yml`
 [^tactical]: `packages/web/e2e/tactical-command.spec.ts`
 [^emblemtests]: `packages/web/src/components/shared/faction-emblem.test.tsx`
 [^collectiontests]: `packages/web/src/components/shared/collection-row.test.tsx`

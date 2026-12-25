@@ -1,5 +1,10 @@
 # Journal du corpus
 
+## 2026-12-25
+
+- Mise à jour de la [procédure de livraison](operations/release.md) pour la construction et la publication des images Docker avec Make. Précisions sur [l’identification du build web](operations/release.md#identifier-le-build-web).
+- Mise à jour de la fiche [Vérifications et tests](operations/testing.md) pour les contrôles locaux.
+
 ## 2026-12-24
 
 - Validation des fiches [Tactical Command](architecture/tactical-command.md), [Application web progressive](architecture/pwa.md) et [Vérifications et tests](operations/testing.md).
