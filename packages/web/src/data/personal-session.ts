@@ -20,6 +20,7 @@ const listeners = new Set<() => void>();
 type SyncReason =
   'local-work' | 'refresh' | 'collection-refresh' | 'bookmark-refresh' | 'language-refresh';
 const syncListeners = new Set<(reason: SyncReason) => void>();
+let refreshPending = false;
 export const subscribeSyncState = (listener: (reason: SyncReason) => void) => {
   syncListeners.add(listener);
   return () => {
@@ -28,7 +29,13 @@ export const subscribeSyncState = (listener: (reason: SyncReason) => void) => {
 };
 function publishSync(reason: SyncReason, scope: PersonalScope | null) {
   const current = scope && snapshot.scope && samePersonalScope(scope, snapshot.scope);
-  syncListeners.forEach((listener) => listener(current ? reason : 'refresh'));
+  const event = current ? reason : 'refresh';
+  // A committed transition can notify both tabs before they can read personal data.
+  if (event === 'refresh' && snapshot.status === 'pausing') {
+    refreshPending = true;
+    return;
+  }
+  syncListeners.forEach((listener) => listener(event));
 }
 export function notifySyncState(reason: SyncReason = 'refresh', scope = snapshot.scope) {
   publishSync(reason, scope);
@@ -54,6 +61,10 @@ export const subscribePersonalSession = (listener: () => void) => {
 function publish(next: Snapshot) {
   snapshot = next;
   listeners.forEach((listener) => listener());
+  if (next.status === 'ready' && refreshPending) {
+    refreshPending = false;
+    publishSync('refresh', next.scope);
+  }
 }
 export const isCurrentPersonalScope = (scope: PersonalScope) =>
   !!snapshot.scope && snapshot.status !== 'error' && samePersonalScope(scope, snapshot.scope);

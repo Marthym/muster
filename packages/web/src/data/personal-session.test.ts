@@ -259,6 +259,26 @@ it('expiresFinalPushAfter5000msEvenWhenNetworkIgnoresAbort', async () => {
   expect(storage.finishPersonalTransition).toHaveBeenCalledOnce();
 });
 
+it('refreshes empty rosters after resuming the same account', async () => {
+  const account = { accountId: 'a', generation: 1, transitionId: null };
+  storage.getPersonalState.mockResolvedValue(account);
+  await session.initializePersonalSession();
+  const scope = session.getPersonalSession().scope!;
+  const reads: Promise<string[]>[] = [];
+  session.subscribeSyncState(() => {
+    reads.push(session.runPersonalTask(scope, async () => []));
+  });
+  storage.finishPersonalTransition.mockImplementation(async () => {
+    session.notifySyncState();
+    return scope;
+  });
+
+  await session.changePersonalAccount('a', 'google');
+
+  expect(session.getPersonalSession().scope).toBe(scope);
+  await expect(Promise.all(reads)).resolves.toEqual([[]]);
+});
+
 it('distinguishes committed local work from refreshes', async () => {
   await session.initializePersonalSession();
   const listener = vi.fn();

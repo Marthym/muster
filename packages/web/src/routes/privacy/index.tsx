@@ -14,12 +14,17 @@ const PrivacyPolicy = () => {
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-foreground">{t('privacy.overviewTitle')}</h2>
           <p className="text-sm text-body">{t('privacy.overview')}</p>
-          <p className="text-sm text-body">{t('privacy.minimum')}</p>
         </section>
 
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-foreground">{t('privacy.deviceTitle')}</h2>
           <p className="text-sm text-body">{t('privacy.device')}</p>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold text-foreground">{t('privacy.syncTitle')}</h2>
+          <p className="text-sm text-body">{t('privacy.sync')}</p>
+          <p className="text-sm text-body">{t('privacy.identity')}</p>
         </section>
 
         <section className="flex flex-col gap-2">
@@ -57,6 +62,8 @@ const PrivacyPolicy = () => {
           <h2 className="text-lg font-semibold text-foreground">{t('privacy.choicesTitle')}</h2>
           <ul className="list-disc list-inside text-sm text-body">
             <li>{t('privacy.clear')}</li>
+            <li>{t('privacy.erase')}</li>
+            <li>{t('privacy.remote')}</li>
             <li>
               <Trans ns="pages" i18nKey="privacy.block" components={{ domain: <code /> }} />
             </li>
@@ -64,22 +71,12 @@ const PrivacyPolicy = () => {
         </section>
 
         <section className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold text-foreground">{t('privacy.updatesTitle')}</h2>
-          <p className="text-sm text-body">
-            <Trans
-              ns="pages"
-              i18nKey="privacy.updates"
-              components={{
-                email: (
-                  <a className="text-accent underline" href="mailto:francoisjlaubscher@gmail.com" />
-                )
-              }}
-            />
-          </p>
+          <h2 className="text-lg font-semibold text-foreground">{t('privacy.rightsTitle')}</h2>
+          <p className="text-sm text-body">{t('privacy.rights')}</p>
         </section>
 
         <section className="flex flex-col gap-2 text-xs text-muted">
-          <span>{t('privacy.effectiveDate')}</span>
+          <span>{t('privacy.updatedAt')}</span>
         </section>
       </div>
     </AppLayout>
