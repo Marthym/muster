@@ -2,14 +2,14 @@
 type: Runbook
 title: Vérifications et tests
 description: Commandes de contrôle des packages, des traductions et des parcours navigateur.
-status: stable
-verified:
-- by: human:marthym
-  at: '2026-12-24T18:19:21Z'
+status: draft
 generated:
   by: agent:codex
-  at: '2026-12-25T11:08:35Z'
+  at: '2026-12-25T11:30:25Z'
 sources:
+- id: foreground
+  resource: Dépôt Muster, fichier packages/web/e2e/foreground-catalog.spec.ts
+  title: packages/web/e2e/foreground-catalog.spec.ts
 - id: emblemtests
   resource: Dépôt Muster, fichier packages/web/src/components/shared/faction-emblem.test.tsx
   title: packages/web/src/components/shared/faction-emblem.test.tsx
@@ -50,6 +50,22 @@ pnpm --filter @depot/web test:e2e
 ```
 
 La configuration peut utiliser une URL web existante via `WEB_BASE_URL`. Pour un test qui exerce la communication avec l’API réelle, démarrer le [runtime Pages local](development.md) et pointer Playwright vers ce serveur.
+
+## Retour au premier plan
+
+Avec le catalogue généré dans `packages/web/public/data/`, exécuter ces commandes en série. Pour utiliser un serveur Vite déjà démarré, définir `WEB_BASE_URL` avec son adresse avant la commande Playwright.[^web][^playwright][^foreground]
+
+```sh
+UV_THREADPOOL_SIZE=2 pnpm --filter @depot/web exec vitest run --maxWorkers=2 src/contexts/factions
+UV_THREADPOOL_SIZE=2 pnpm --filter @depot/web exec vitest run --maxWorkers=2 src/data/offline-storage.test.ts src/routes/settings/index.test.tsx
+UV_THREADPOOL_SIZE=2 pnpm --filter @depot/web exec vitest run --maxWorkers=2 src/data/personal-session.test.ts src/data/sync/roster-sync-engine.test.ts
+UV_THREADPOOL_SIZE=2 pnpm --filter @depot/web exec playwright test --workers=1 e2e/foreground-catalog.spec.ts
+pnpm --filter @depot/web typecheck
+```
+
+Les tests Vitest vérifient la conservation de la référence, l’absence d’écriture pour un cache identique, la réparation du marqueur de version et le comptage par clés. Ils contrôlent aussi la session et la synchronisation des listes.[^web]
+
+Chromium simule le passage en arrière-plan puis le retour. Avec un index identique, la recherche `Assassin`, le rôle sélectionné et les champs de la liste restent en place. Hors ligne, la recherche et ses résultats persistent grâce à l’index en cache. Une nouvelle version déclenche une requête réussie vers le manifeste d’Imperial Agents. Dans les réglages, le compteur passe à une fiche après consultation dans un autre onglet.[^foreground]
 
 ## Interface Tactical Command
 
@@ -95,6 +111,7 @@ Le test attend que le service worker contrôle la page, crée une liste et visit
 [^package]: `package.json`
 [^web]: `packages/web/package.json`
 [^playwright]: `packages/web/playwright.config.ts`
+[^foreground]: `packages/web/e2e/foreground-catalog.spec.ts`
 [^tactical]: `packages/web/e2e/tactical-command.spec.ts`
 [^emblemtests]: `packages/web/src/components/shared/faction-emblem.test.tsx`
 [^collectiontests]: `packages/web/src/components/shared/collection-row.test.tsx`

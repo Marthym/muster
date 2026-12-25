@@ -52,7 +52,8 @@ const mockObjectStore = {
   delete: vi.fn(),
   clear: vi.fn(),
   openCursor: vi.fn(),
-  getAll: vi.fn()
+  getAll: vi.fn(),
+  getAllKeys: vi.fn()
 };
 
 const mockRequest = {
@@ -433,29 +434,38 @@ describe('OfflineStorage', () => {
 
   describe('getAllCachedFactions', () => {
     it('should return list of cached factions', async () => {
-      mockObjectStore.getAll
-        .mockImplementationOnce(() => {
-          const request = { ...mockRequest };
-          setTimeout(() => {
-            request.result = [mockManifest];
-            if (request.onsuccess) request.onsuccess();
-          }, 0);
-          return request;
-        })
-        .mockImplementationOnce(() => {
-          const request = { ...mockRequest };
-          setTimeout(() => {
-            request.result = mockFaction.datasheets;
-            if (request.onsuccess) request.onsuccess();
-          }, 0);
-          return request;
-        });
+      const request = (result: unknown) => {
+        const read = { ...mockRequest, result };
+        queueMicrotask(() => read.onsuccess());
+        return read;
+      };
+      const [captain] = mockManifest.datasheets;
+      const manifests = [
+        { ...mockManifest, datasheets: [captain, captain, { ...captain, id: 'missing' }] },
+        { ...mockManifest, ...mockFactionIndex[1], datasheets: [{ ...captain, id: 'other' }] }
+      ];
+      const keys = ['captain', 'foreign'];
+      mockObjectStore.getAll.mockImplementation(() => request(manifests));
+      mockObjectStore.getAllKeys.mockImplementation(() => request(keys));
 
       const result = await offlineStorage.getAllCachedFactions();
 
+      expect(mockObjectStore.getAllKeys).toHaveBeenCalledOnce();
+      expect(mockObjectStore.getAll).toHaveBeenCalledOnce();
+      expect(mockDatabase.transaction).toHaveBeenCalledOnce();
+      expect(mockDatabase.transaction).toHaveBeenCalledWith(
+        ['factionManifests', 'datasheets'],
+        'readonly'
+      );
       expect(result).toEqual([
-        { id: 'SM', slug: 'space-marines', name: 'Space Marines', cachedDatasheets: 1 }
+        { id: 'SM', slug: 'space-marines', name: 'Space Marines', cachedDatasheets: 1 },
+        { id: 'CSM', slug: 'chaos-space-marines', name: 'Chaos Space Marines', cachedDatasheets: 0 }
       ]);
+
+      keys.push('other');
+      expect((await offlineStorage.getAllCachedFactions())[1].cachedDatasheets).toBe(1);
+      keys.shift();
+      expect((await offlineStorage.getAllCachedFactions())[0].cachedDatasheets).toBe(0);
     });
   });
 

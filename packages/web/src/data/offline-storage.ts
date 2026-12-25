@@ -2332,32 +2332,21 @@ class OfflineStorage {
 
   async getAllCachedFactions(): Promise<CachedFaction[]> {
     try {
-      const [manifests, datasheets] = await Promise.all([
-        this.store(STORES.FACTION_MANIFESTS).then(
-          (store) => req(store.getAll()) as Promise<depot.FactionManifest[]>
-        ),
-        this.store(STORES.DATASHEETS).then(
-          (store) => req(store.getAll()) as Promise<depot.Datasheet[]>
-        )
+      const db = await this.getDB();
+      const tx = db.transaction([STORES.FACTION_MANIFESTS, STORES.DATASHEETS], 'readonly');
+      const [manifests, keys] = await Promise.all([
+        req<depot.FactionManifest[]>(tx.objectStore(STORES.FACTION_MANIFESTS).getAll()),
+        req(tx.objectStore(STORES.DATASHEETS).getAllKeys())
       ]);
-
-      const datasheetCountByFaction = (datasheets ?? []).reduce<Record<string, number>>(
-        (acc, sheet) => {
-          const factionSlug = sheet.factionSlug || sheet.factionId;
-          if (!factionSlug) {
-            return acc;
-          }
-          acc[factionSlug] = (acc[factionSlug] ?? 0) + 1;
-          return acc;
-        },
-        {}
-      );
+      const cachedIds = new Set(keys);
 
       return (manifests ?? []).map((manifest) => ({
         id: manifest.id,
         slug: manifest.slug,
         name: manifest.name,
-        cachedDatasheets: datasheetCountByFaction[manifest.slug] ?? 0
+        cachedDatasheets: new Set(
+          manifest.datasheets.map((sheet) => sheet.id).filter((id) => cachedIds.has(id))
+        ).size
       }));
     } catch (error) {
       console.error('Failed to get all cached factions:', error);
