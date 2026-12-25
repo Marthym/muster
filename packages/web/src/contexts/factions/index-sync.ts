@@ -15,6 +15,7 @@ export interface SyncFactionIndexResult {
   index: depot.Index[];
   dataVersion: string | null;
   updated: boolean;
+  fromCache: boolean;
 }
 
 export interface SyncFactionIndexOptions {
@@ -22,6 +23,12 @@ export interface SyncFactionIndexOptions {
   storage: FactionIndexStorage;
   resetOfflineData: () => Promise<void>;
 }
+
+export const matchesCachedIndex = (cached: depot.Index[] | null, latest: depot.Index[]) => {
+  if (!cached || cached.length !== latest.length) return false;
+  const bySlug = new Map(cached.map((entry) => [entry.slug, entry]));
+  return latest.every((entry) => JSON.stringify(bySlug.get(entry.slug)) === JSON.stringify(entry));
+};
 
 export const syncFactionIndex = async ({
   fetchIndex,
@@ -62,13 +69,15 @@ export const syncFactionIndex = async ({
       await storage.clearFactionData();
     }
 
-    try {
-      await storage.setFactionIndex(latestIndex);
-    } catch (cacheError) {
-      console.warn('Failed to cache faction index.', cacheError);
+    if (shouldInvalidateCache || !matchesCachedIndex(cachedIndex, latestIndex)) {
+      try {
+        await storage.setFactionIndex(latestIndex);
+      } catch (cacheError) {
+        console.warn('Failed to cache faction index.', cacheError);
+      }
     }
 
-    if (latestDataVersion) {
+    if (latestDataVersion && latestDataVersion !== storedDataVersion) {
       try {
         await storage.setDataVersion(latestDataVersion);
       } catch (persistError) {
@@ -79,7 +88,8 @@ export const syncFactionIndex = async ({
     return {
       index: latestIndex,
       dataVersion: latestDataVersion ?? currentDataVersion,
-      updated: shouldInvalidateCache
+      updated: shouldInvalidateCache,
+      fromCache: false
     };
   } catch (error) {
     if (cachedIndex && cachedIndex.length > 0) {
@@ -93,7 +103,12 @@ export const syncFactionIndex = async ({
         }
       }
 
-      return { index: cachedIndex, dataVersion: effectiveDataVersion, updated: false };
+      return {
+        index: cachedIndex,
+        dataVersion: effectiveDataVersion,
+        updated: false,
+        fromCache: true
+      };
     }
 
     throw error;

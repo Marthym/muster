@@ -4,8 +4,8 @@
   "bookmarkCount_other": "{{count, number}} bookmarks",
   "documentTitle": "Muster - Offline Warhammer 40,000 Companion",
   "hero": {
-    "title": "Muster, a fork of Depot",
-    "description": "New design inspired by the Tactical Command style<br/>Data sync across devices<br/><repo>Muster on GitHub</repo>"
+    "title": "Pick up where you left off with your roster",
+    "description": "Switching to another app while building a roster? When you return, Muster keeps the name you entered and the faction and detachment you selected, as long as the catalog hasn’t changed. Your search and filters also stay in place when you browse a faction’s datasheets.<br/><br/>In Settings, the count of datasheets available offline updates when you return, even if you downloaded or deleted datasheets in another tab.<br/><br/>Muster no longer sends crash reports to Sentry. The Privacy page explains what stays on your device and what Muster sends to the server if you turn on sync.<br/><br/>Loading indicators are now centered. The About page explains how Muster started and how it relates to Depot. You’ll also find the ID and date of your installed version there.<br/><br/><repo>Muster on GitHub</repo>"
   },
   "recentRosters": "Recent rosters",
   "collections": "My collections",

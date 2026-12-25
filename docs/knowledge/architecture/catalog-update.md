@@ -2,14 +2,17 @@
 type: Process
 title: Actualisation du catalogue et rebind
 description: Invalidation du cache de jeu et rapprochement des sélections sauvegardées avec le référentiel courant.
-status: stable
-verified:
-- by: human:marthym
-  at: '2026-12-24T11:10:11Z'
+status: draft
 generated:
   by: agent:codex
-  at: '2026-12-24T11:05:21Z'
+  at: '2026-12-25T11:30:25Z'
 sources:
+- id: reducer
+  resource: Dépôt Muster, fichier packages/web/src/contexts/factions/reducer.ts
+  title: packages/web/src/contexts/factions/reducer.ts
+- id: storage
+  resource: Dépôt Muster, fichier packages/web/src/data/offline-storage.ts
+  title: packages/web/src/data/offline-storage.ts
 - id: version
   resource: Dépôt Muster, fichier packages/web/src/contexts/factions/index-sync.ts
   title: packages/web/src/contexts/factions/index-sync.ts
@@ -32,9 +35,15 @@ sources:
 
 # Actualisation du catalogue et rebind
 
-`FactionsProvider` demande `/data/index.json` au démarrage, au retour en ligne et quand l’onglet redevient visible. La page Factions déclenche aussi cette vérification à l’ouverture.[^provider][^factions]
+`FactionsProvider` demande `/data/index.json` avec `no-store` au démarrage, au retour en ligne et quand l’onglet redevient visible. La page Factions déclenche aussi cette vérification à l’ouverture.[^provider][^factions]
 
-`syncFactionIndex` compare le premier `dataVersion` renseigné dans l’index avec la version locale. Si la version distante diffère, il efface les données de faction en cache et conserve le nouvel index. En cas d’échec de récupération, il utilise un index local quand celui-ci est disponible.[^version]
+Le réducteur conserve la référence de l’index en mémoire lorsque les entrées reçues du réseau sont identiques dans le même ordre. Un changement de nom ou d’ordre s’applique même à version constante ou sans version. En cas d’échec réseau, IndexedDB restitue les entrées par slug. Si leur contenu est identique, le réducteur conserve l’ordre déjà affiché.[^reducer][^version][^storage]
+
+Cette référence stable permet de reprendre la recherche, les filtres et la création d’une liste après un passage en arrière-plan. Un changement de catalogue peut relancer les chargements. La fermeture de l’application met fin à la saisie en cours.[^provider][^reducer]
+
+`syncFactionIndex` compare le premier `dataVersion` renseigné dans l’index avec la version locale. Une nouvelle version invalide les données de faction en cache. Sinon, une comparaison des entrées complètes par slug évite de réécrire un index identique. Un index absent ou illisible est reconstruit. Le marqueur de version est écrit uniquement si la version renseignée diffère de la valeur stockée. Le repli hors ligne peut aussi réparer ce marqueur.[^version][^storage]
+
+Au retour au premier plan, les réglages actualisent le nombre de fiches disponibles hors ligne. Une transaction en lecture seule lit les manifestes et les clés du magasin `datasheets`. Pour chaque manifeste, Muster compte les identifiants distincts présents parmi ces clés. La lecture reflète les ajouts et suppressions des autres onglets, y compris lorsque le compteur revient à zéro.[^provider][^storage]
 
 Après une mise à jour, la PWA recharge les manifestes et les fiches à la demande. Pour consulter une fiche hors ligne, l’ouvrir une première fois avec une connexion. Le hook `useCoreStratagems` demande directement `/data/core-stratagems.json` sans passer par le cache IndexedDB des factions.[^provider][^stratagems]
 
@@ -45,6 +54,8 @@ Le rebind signale trois résultats (`ok`, `partial`, `missing`) et les problème
 La structure du nouveau [catalogue](../reference/catalog.md) et la [forme sauvegardée](saved-documents.md) doivent rester compatibles avec ce processus.
 
 [^version]: `packages/web/src/contexts/factions/index-sync.ts`
+[^reducer]: `packages/web/src/contexts/factions/reducer.ts`
+[^storage]: `packages/web/src/data/offline-storage.ts`
 [^rebind]: `packages/core/src/utils/rebind.ts`
 [^saved]: `packages/core/src/utils/saved.ts`
 [^provider]: `packages/web/src/contexts/factions/context.tsx`

@@ -15,7 +15,6 @@ import { initializeAuth, isAuthCallback } from './auth';
 import './i18n';
 
 if (isAuthCallback()) await initializeAuth().catch(() => {});
-void import('./sentry');
 
 initPwaInstall();
 
@@ -24,7 +23,7 @@ ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
     <BrowserRouter basename={getRouterBasePath()}>
       <AppProvider>
         <RosterProvider>
-          <React.Suspense fallback={<Loader />}>
+          <React.Suspense fallback={<Loader className="fixed inset-0 m-auto" />}>
             <ErrorBoundary>
               <Routes />
             </ErrorBoundary>

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { getRosterSyncSnapshot, startRosterSync } from './roster-sync-engine';
 import type { RosterCycleOutcome } from './roster-sync-run';
 
@@ -84,6 +84,151 @@ afterEach(() => {
   stop = undefined;
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
+
+describe('unlimited sync', () => {
+  beforeEach(() => {
+    vi.stubEnv('VITE_SYNC_UNLIMITED', 'true');
+    m.availability.mockResolvedValue({
+      remaining: null,
+      nextAllowedAt: null,
+      transferGeneration: 1
+    });
+  });
+
+  it('reports the last exchange without quota information', async () => {
+    start();
+    await advance();
+    expect(m.run).toHaveBeenCalledOnce();
+    expect(getRosterSyncSnapshot()).toMatchObject({
+      remaining: null,
+      nextAllowedAt: null,
+      lastExchangeAt: 123
+    });
+  });
+
+  it('waits 20 seconds after the last edit, ignoring internal refreshes', async () => {
+    start();
+    await advance();
+    m.notify('local-work');
+    await advance(12_000);
+    m.notify('local-work');
+    await advance(10_000);
+    m.notify('refresh');
+    await advance(9_999);
+    expect(getRosterSyncSnapshot().status).toBe('waiting');
+    expect(m.run).toHaveBeenCalledOnce();
+    await advance(1);
+    expect(m.run).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([true, false])('runs only on becoming visible (local edits: %s)', async (edited) => {
+    const visibility = vi.spyOn(document, 'visibilityState', 'get');
+    start();
+    await advance();
+    if (edited) m.notify('local-work');
+    await advance(12_000);
+    if (edited) m.notify('local-work');
+    visibility.mockReturnValue('hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await advance(5_000);
+    expect(m.run).toHaveBeenCalledOnce();
+    visibility.mockReturnValue('visible');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await advance();
+    expect(m.run).toHaveBeenCalledTimes(2);
+    await advance(15_000);
+    expect(m.run).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([5_000, 25_000])(
+    'keeps the edit deadline when a cycle ends after %i ms',
+    async (duration) => {
+      const cycle = Promise.withResolvers<RosterCycleOutcome>();
+      m.run.mockReturnValueOnce(cycle.promise);
+      start();
+      await advance();
+      m.notify('local-work');
+      await advance(duration);
+      expect(m.run).toHaveBeenCalledOnce();
+      cycle.resolve('more');
+      await advance();
+      if (duration < 20_000) {
+        await advance(20_000 - duration - 1);
+        expect(m.run).toHaveBeenCalledOnce();
+        await advance(1);
+      }
+      expect(m.run).toHaveBeenCalledTimes(2);
+      await advance(20_000);
+      expect(m.run).toHaveBeenCalledTimes(2);
+    }
+  );
+
+  it('prioritizes a foreground request during an active cycle over a later edit', async () => {
+    const cycle = Promise.withResolvers<RosterCycleOutcome>();
+    m.run.mockReturnValueOnce(cycle.promise);
+    start();
+    await advance();
+    document.dispatchEvent(new Event('visibilitychange'));
+    m.notify('local-work');
+    await advance(5_000);
+    expect(m.run).toHaveBeenCalledOnce();
+    cycle.resolve('complete');
+    await advance();
+    expect(m.run).toHaveBeenCalledTimes(2);
+    await advance(20_000);
+    expect(m.run).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['account', 'disable', 'stop', 'offline'])(
+    'cancels the deferred request on %s',
+    async (event) => {
+      start();
+      await advance();
+      m.notify('local-work');
+      await advance(5_000);
+      if (event === 'account') {
+        m.auth.identity = { accountId: 'b' };
+        m.personal.scope = { accountId: 'b', generation: 2 };
+        m.personalChanged();
+      } else if (event === 'disable') {
+        m.settings.mockResolvedValue({ syncEnabled: false });
+        m.notify('refresh');
+      } else if (event === 'stop') {
+        stop?.();
+      } else {
+        vi.stubGlobal('navigator', { onLine: false, locks: navigator.locks });
+        window.dispatchEvent(new Event('offline'));
+      }
+      await advance();
+      expect(vi.getTimerCount()).toBe(0);
+      if (event === 'offline') {
+        vi.stubGlobal('navigator', { onLine: true, locks: navigator.locks });
+        window.dispatchEvent(new Event('online'));
+        await advance();
+      }
+      const expected = event === 'account' || event === 'offline' ? 2 : 1;
+      expect(m.run).toHaveBeenCalledTimes(expected);
+      await advance(20_000);
+      expect(m.run).toHaveBeenCalledTimes(expected);
+    }
+  );
+
+  it('keeps the retry deadline despite an edit and a foreground request', async () => {
+    m.run.mockResolvedValueOnce('retry');
+    start();
+    await advance();
+    const retryAt = Date.now() + 20 * minute;
+    m.notify('local-work');
+    document.dispatchEvent(new Event('visibilitychange'));
+    await advance(20 * minute - 1);
+    expect(getRosterSyncSnapshot().retryAt).toBe(retryAt);
+    expect(m.run).toHaveBeenCalledOnce();
+    await advance(1);
+    expect(m.run).toHaveBeenCalledTimes(2);
+  });
 });
 
 it('coalesces requests and ignores internal refreshes', async () => {

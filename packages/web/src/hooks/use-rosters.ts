@@ -56,9 +56,9 @@ function useRosters(): UseRosters {
   useEffect(
     () =>
       subscribeSyncState(() => {
-        void refresh();
+        if (scope && isCurrentPersonalScope(scope)) void refresh();
       }),
-    [refresh]
+    [refresh, scope]
   );
 
   const deleteRoster = (rosterId: string) =>

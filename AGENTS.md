@@ -45,5 +45,5 @@ Le dépôt Muster est organisé en workspace pnpm. Les packages utilisent le pr�
 - `pnpm dev:wrangler` sert le web construit et les fonctions Pages. Voir `docs/knowledge/operations/development.md` pour la synchronisation locale.
 - Cibler les contrôles avec `pnpm --filter @depot/<package> test`, puis élargir selon les impacts.
 - Contrôles communs : `pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm check:translations`. Avant un commit autorisé, appliquer également `pnpm format`.
-- Tests navigateur : `pnpm --filter @depot/web test:e2e`. Voir `docs/knowledge/operations/testing.md` et le skill `muster-testing`.
+- Avant toute exécution de tests, y compris une relance, consulter le [skill `muster-testing`](.agents/skills/muster-testing/SKILL.md) et respecter ses limites d’exécution locales.
 - Pour les tâches non triviales, privilégier au besoin un sous-agent spécialisé par périmètre indépendant. Respecter les rôles configurés et les permissions de la session.

@@ -1,40 +1,60 @@
 ---
 type: Runbook
-title: Livraison et prévisualisations
-description: Construction, publication et déploiement des versions sur Cloudflare Pages.
+title: Construction et publication des images Docker
+description: Construction des images web et sync avec le Makefile et publication sur GitHub Container Registry.
 status: stable
 verified:
 - by: human:marthym
   at: '2026-12-24T10:51:29Z'
 generated:
   by: agent:codex
-  at: '2026-12-22T14:18:40Z'
+  at: '2026-12-25T11:08:35Z'
 sources:
-- id: release
-  resource: Dépôt Muster, fichier .github/workflows/release.yml
-  title: .github/workflows/release.yml
-- id: preview
-  resource: Dépôt Muster, fichier .github/workflows/preview.yml
-  title: .github/workflows/preview.yml
+- id: make
+  resource: Dépôt Muster, fichier Makefile
+  title: Makefile
 - id: package
   resource: Dépôt Muster, fichier package.json
   title: package.json
-- id: copy
-  resource: Dépôt Muster, fichier scripts/copy-data.mjs
-  title: scripts/copy-data.mjs
+- id: vite
+  resource: Dépôt Muster, fichier packages/web/vite.config.ts
+  title: packages/web/vite.config.ts
+- id: version
+  resource: Dépôt Muster, fichier packages/web/src/constants/app.ts
+  title: packages/web/src/constants/app.ts
+- id: display
+  resource: Dépôt Muster, fichier packages/web/src/components/shared/app-version.tsx
+  title: packages/web/src/components/shared/app-version.tsx
+- id: ignore
+  resource: Dépôt Muster, fichier packages/web/Dockerfile.dockerignore
+  title: packages/web/Dockerfile.dockerignore
+- id: docker
+  resource: Dépôt Muster, fichier packages/web/Dockerfile
+  title: packages/web/Dockerfile
 ---
 
-# Livraison et prévisualisations
+# Construction et publication des images Docker
 
-Le workflow `release.yml` accepte les tags `vX.Y.Z` ou un lancement manuel avec un tag et une référence Git. Il installe les dépendances, construit le workspace et génère les données. Il crée ensuite une release GitHub et déploie le build web avec les fonctions Pages sur la branche `main` du projet Cloudflare `depot`.[^release][^package]
+Avant de publier les images, lancer les [vérifications](testing.md). Depuis la racine du dépôt, exécuter `make build` avec les paramètres d’authentification du site. Make lance `pnpm refresh-data` pour [régénérer le catalogue](regenerate-data.md#sur-site-avec-docker) avant de construire les images `muster-web` et `muster-sync`.[^make][^package]
 
-Le workflow de prévisualisation utilise le même projet Cloudflare, sur une branche `pr-<numéro>`. Il publie l’adresse de prévisualisation dans la pull request. À la fermeture de cette dernière, il recherche puis supprime les déploiements de la branche correspondante.[^preview]
+Pour utiliser Keycloak, lancer `make build AUTH_PROVIDER=keycloak`. Pour Google, préciser aussi l’identifiant du client avec `make build AUTH_PROVIDER=google VITE_GOOGLE_CLIENT_ID=<identifiant>`.[^make]
 
-Avant une livraison, exécuter les [vérifications](testing.md). Le build produit `packages/web/dist/`, et `copy-data.mjs` y place le [catalogue JSON](../reference/catalog.md) prêt à être servi.[^package][^copy]
+Une fois les deux images construites, lancer `make publish` pour envoyer `ghcr.io/marthym/muster-web:latest` et `ghcr.io/marthym/muster-sync:latest` sur GitHub Container Registry.[^make]
 
-Pour les paramètres exacts du déploiement, consulter les workflows et la configuration active de l’hébergement.
+## Identifier le build web
 
-[^release]: `.github/workflows/release.yml`
-[^preview]: `.github/workflows/preview.yml`
+Muster affiche le hash court du commit et la date à laquelle il a été enregistré, par exemple `Muster · 409434f · 2026-12-25`.[^version][^display]
+
+À la compilation, Vite retient la première valeur renseignée parmi `VITE_APP_COMMIT`, `CF_PAGES_COMMIT_SHA` et `GITHUB_SHA`. Si les trois variables sont vides, Vite utilise `HEAD`. Il interroge Git pour obtenir le hash ou la date qui manque.[^vite]
+
+Avec `make build`, le Makefile lit le hash complet de `HEAD` et la date du commit sur la machine hôte, car Docker exclut le répertoire `.git`. Il transmet ces valeurs à la construction de l’image web via `VITE_APP_COMMIT` et `VITE_APP_COMMIT_DATE`. Vite conserve les sept premiers caractères du hash.[^make][^ignore][^docker][^vite]
+
+Pour afficher les deux valeurs lors d’une construction directe de l’image web, passer à Docker les arguments `VITE_APP_COMMIT` pour le hash et `VITE_APP_COMMIT_DATE` pour la date au format `AAAA-MM-JJ`.[^vite][^docker]
+
+[^make]: `Makefile`
 [^package]: `package.json`
-[^copy]: `scripts/copy-data.mjs`
+[^vite]: `packages/web/vite.config.ts`
+[^version]: `packages/web/src/constants/app.ts`
+[^display]: `packages/web/src/components/shared/app-version.tsx`
+[^docker]: `packages/web/Dockerfile`
+[^ignore]: `packages/web/Dockerfile.dockerignore`

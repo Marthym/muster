@@ -68,6 +68,7 @@ export function startRosterSync(): () => void {
   let transferGeneration: number | null = null;
   let eligible = false;
   let pending = false;
+  let localDueAt = 0;
   let active: AbortController | null = null;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let backoffAt = 0;
@@ -80,6 +81,7 @@ export function startRosterSync(): () => void {
     active = null;
     eligible = false;
     pending = false;
+    localDueAt = 0;
     backoffAt = 0;
     attempts = 0;
     failed = false;
@@ -89,6 +91,7 @@ export function startRosterSync(): () => void {
 
   function request() {
     pending = true;
+    localDueAt = 0;
     if (!backoffAt && !active) attempts = 0;
     failed = false;
     refresh();
@@ -115,11 +118,12 @@ export function startRosterSync(): () => void {
     const controller = new AbortController();
     active = controller;
     pending = false;
+    localDueAt = 0;
     backoffAt = 0;
     const finish = (outcome: RosterCycleOutcome) => {
       if (controller.signal.aborted || active !== controller) return;
       active = null;
-      if (outcome === 'limit' || outcome === 'more') pending = true;
+      if (outcome === 'limit' || (outcome === 'more' && !localDueAt)) pending = true;
       if (outcome === 'retry') {
         const delay = retryDelays[attempts++];
         if (delay !== undefined) {
@@ -201,11 +205,15 @@ export function startRosterSync(): () => void {
     if (!isCurrent()) return;
     const syncing = locks?.held?.some((lock) => lock.name === ROSTER_SYNC_LOCK);
     const now = Date.now();
-    const due = Math.max(backoffAt, available.nextAllowedAt);
+    const due = Math.max(backoffAt, available.nextAllowedAt ?? 0);
     const reconciled = phase === 'complete';
-    if (!reconciled && !initialWork.runnable && !active) pending = false;
-    if (mayRun && !needsConnection && pending && !active) {
-      if (due > now) timer = setTimeout(refresh, due - now);
+    if (!reconciled && !initialWork.runnable && !active) {
+      pending = false;
+      localDueAt = 0;
+    }
+    if (mayRun && !needsConnection && !active && (pending || localDueAt)) {
+      const startAt = pending ? due : Math.max(due, localDueAt);
+      if (startAt > now) timer = setTimeout(refresh, startAt - now);
       else run(scope);
     }
     const status = !enabled
@@ -216,7 +224,7 @@ export function startRosterSync(): () => void {
           ? 'offline'
           : syncing
             ? 'syncing'
-            : active || pending
+            : active || pending || localDueAt
               ? 'waiting'
               : failed || (reconciled && progress.lastCycle === 'error') || !navigator.locks
                 ? 'error'
@@ -278,7 +286,12 @@ export function startRosterSync(): () => void {
   const unsubscribe = [
     subscribePersonalSession(sessionChanged),
     subscribeAuth(sessionChanged),
-    subscribeSyncState((reason) => (reason === 'local-work' ? request() : refresh()))
+    subscribeSyncState((reason) => {
+      if (reason !== 'local-work') return refresh();
+      if (import.meta.env.VITE_SYNC_UNLIMITED !== 'true') return request();
+      localDueAt = Date.now() + 20_000;
+      refresh();
+    })
   ];
   window.addEventListener('online', request);
   window.addEventListener('offline', offline);

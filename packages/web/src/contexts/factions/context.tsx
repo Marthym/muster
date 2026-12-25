@@ -161,12 +161,12 @@ export const FactionsProvider: FC<FactionsProviderProps> = ({ children }) => {
   /** Sync the faction index (network → cache fallback); used on mount and on online/visibility. */
   const checkForDataUpdates = useCallback(async () => {
     try {
-      const { index, dataVersion } = await syncFactionIndex({
+      const { index, dataVersion, fromCache } = await syncFactionIndex({
         fetchIndex,
         storage: offlineStorage,
         resetOfflineData
       });
-      dispatch({ type: 'LOAD_INDEX_SUCCESS', payload: index });
+      dispatch({ type: 'LOAD_INDEX_SUCCESS', payload: index, fromCache });
       dispatch({ type: 'SET_DATA_VERSION', payload: dataVersion });
     } catch (error) {
       console.error('Failed to load faction index:', error);

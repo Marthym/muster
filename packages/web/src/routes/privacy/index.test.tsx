@@ -8,23 +8,21 @@ beforeEach(async () => {
   await i18n.changeLanguage('en');
 });
 
-it('translates privacy commitments, inline links and document title without changing the effective date', async () => {
+it('explains optional sync and local deletion in both languages', async () => {
   render(
     <TestWrapper>
       <Privacy />
     </TestWrapper>
   );
   expect(screen.getByRole('heading', { name: 'Privacy Policy' })).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Optional sync' })).toBeInTheDocument();
+  expect(screen.getByText(/Server copies remain/)).toBeInTheDocument();
+  expect(screen.getByText(/December 25, 2026/)).toBeInTheDocument();
   await act(() => i18n.changeLanguage('fr'));
   expect(screen.getByRole('heading', { name: 'Politique de confidentialité' })).toBeInTheDocument();
   expect(document.title).toBe('Politique de confidentialité | Muster');
-  expect(screen.getByText(/Aucun de ces contenus/)).toBeInTheDocument();
-  expect(screen.getByText(/90 jours/)).toBeInTheDocument();
-  expect(screen.getByText(/25 novembre 2025/)).toBeInTheDocument();
-  expect(screen.getByText('*.ingest.sentry.io').tagName).toBe('CODE');
-  expect(screen.getByRole('link', { name: 'Sentry' })).toHaveAttribute('href', 'https://sentry.io');
-  expect(screen.getByRole('link', { name: 'francoisjlaubscher@gmail.com' })).toHaveAttribute(
-    'href',
-    'mailto:francoisjlaubscher@gmail.com'
-  );
+  expect(screen.getByRole('heading', { name: 'Synchronisation facultative' })).toBeInTheDocument();
+  expect(screen.getByText(/Les copies sur le serveur restent/)).toBeInTheDocument();
+  expect(screen.getByText(/25 décembre 2026/)).toBeInTheDocument();
+  expect(screen.getByText(/Les jetons restent en mémoire/)).toBeInTheDocument();
 });

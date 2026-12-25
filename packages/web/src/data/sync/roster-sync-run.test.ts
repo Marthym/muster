@@ -3,6 +3,7 @@ import { pushQueuedDocuments, runRosterSyncCycle } from './roster-sync-run';
 
 const m = vi.hoisted(() => ({
   phase: vi.fn(),
+  availability: vi.fn(),
   work: vi.fn(),
   authorized: vi.fn(),
   scan: vi.fn(),
@@ -42,7 +43,7 @@ vi.mock('../offline-storage', () => ({
       conflicts: 0,
       executable: []
     }),
-    getSyncAvailability: async () => ({ remaining: 5, nextAllowedAt: 0 })
+    getSyncAvailability: m.availability
   }
 }));
 vi.mock('../personal-session', () => ({
@@ -84,6 +85,7 @@ beforeEach(() => {
     onLine: true
   });
   m.phase.mockResolvedValue('complete');
+  m.availability.mockResolvedValue({ remaining: 5, nextAllowedAt: 0, transferGeneration: 1 });
   m.work.mockResolvedValue({ runnable: true, conflicts: 0 });
   m.authorized.mockResolvedValue({ rosters: [], collections: [] });
   m.scan.mockResolvedValue('complete');
@@ -103,6 +105,13 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+});
+
+it('starts a full cycle without a quota', async () => {
+  m.availability.mockResolvedValue({ remaining: null, nextAllowedAt: null, transferGeneration: 1 });
+  expect(await run()).toBe('complete');
+  expect(m.begin).toHaveBeenCalledOnce();
+  expect(m.pull).toHaveBeenCalledOnce();
 });
 
 it('counts one start for push and pull', async () => {

@@ -18,8 +18,6 @@ import ImportButton from './import-button';
 import LibraryCard from './library-card';
 import { ErrorBoundary } from './error-boundary';
 
-vi.mock('@/sentry', () => ({ Sentry: { captureException: vi.fn() } }));
-
 describe('shared translations', () => {
   beforeEach(async () => {
     await i18n.changeLanguage('en');

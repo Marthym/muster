@@ -13,9 +13,24 @@ const About = () => {
           <AppVersion className="mt-1 lg:hidden" />
         </div>
 
-        <blockquote className="rounded-sm border-l-2 border-border-accent bg-surface-muted p-4 text-sm italic text-body">
-          {t('about.author')}
-        </blockquote>
+        <section className="flex flex-col gap-2 text-sm text-body">
+          <p>{t('about.muster')}</p>
+          <a
+            href="https://github.com/Marthym/muster"
+            target="_blank"
+            rel="noreferrer"
+            className="text-accent underline"
+          >
+            {t('about.musterRepository')}
+          </a>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold text-foreground">{t('about.depotTitle')}</h2>
+          <blockquote className="rounded-sm border-l-2 border-border-accent bg-surface-muted p-4 text-sm italic text-body">
+            {t('about.author')}
+          </blockquote>
+        </section>
 
         <section className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-foreground">{t('about.whatTitle')}</h2>

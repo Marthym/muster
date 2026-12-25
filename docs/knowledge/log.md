@@ -1,5 +1,13 @@
 # Journal du corpus
 
+## 2026-12-25
+
+- Documentation du [cycle sans quota](sync/cycle.md#mode-sans-quota), de la [conservation des compteurs](sync/personal-session.md), de leur [portée locale](sync/security.md) et de son [activation par défaut avec Make](operations/sync-deployment.md#choisir-la-fréquence-de-synchronisation).
+- Documentation du [rafraîchissement du catalogue](architecture/catalog-update.md) et des [contrôles au retour au premier plan](operations/testing.md#retour-au-premier-plan), y compris le repli hors ligne et le comptage par clés entre onglets.
+- Mise à jour de la [procédure de livraison](operations/release.md#identifier-le-build-web) pour documenter le hash et la date du commit transmis à Docker par `make build`.
+- Mise à jour de la [procédure de livraison](operations/release.md) pour la construction et la publication des images Docker avec Make. Précisions sur [l’identification du build web](operations/release.md#identifier-le-build-web).
+- Mise à jour de la fiche [Vérifications et tests](operations/testing.md) pour les contrôles locaux.
+
 ## 2026-12-24
 
 - Validation des fiches [Tactical Command](architecture/tactical-command.md), [Application web progressive](architecture/pwa.md) et [Vérifications et tests](operations/testing.md).

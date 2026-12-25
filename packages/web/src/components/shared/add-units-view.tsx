@@ -51,14 +51,8 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
     progress: datasheetProgress
   } = useFactionDatasheets(factionSlug, factionData?.datasheets);
 
-  const {
-    selectedUnits,
-    totalSelectedPoints,
-    addToSelection,
-    removeLatestUnit,
-    getUnitCount,
-    clearSelection
-  } = useRosterUnitSelection();
+  const { selectedUnits, totalSelectedPoints, addToSelection, removeLatestUnit, clearSelection } =
+    useRosterUnitSelection();
 
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
 
@@ -146,11 +140,7 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
               filters={datasheetFilters}
               resultsClassName={hasSelections ? 'pb-28 md:pb-24' : undefined}
               renderDatasheet={(datasheet) => (
-                <DatasheetSelectionCard
-                  datasheet={datasheet}
-                  onAdd={addToSelection}
-                  getUnitCount={getUnitCount}
-                />
+                <DatasheetSelectionCard datasheet={datasheet} onAdd={addToSelection} />
               )}
             />
           )}

@@ -2,13 +2,10 @@
 type: Reference
 title: Frontière d’accès et limites de sécurité
 description: Contrôles de la passerelle, isolation des comptes et risques résiduels.
-status: stable
-verified:
-- by: human:marthym
-  at: '2026-12-24T10:51:29Z'
+status: draft
 generated:
   by: agent:codex
-  at: '2026-12-22T14:28:29Z'
+  at: '2026-12-25T15:58:33Z'
 sources:
 - id: epic
   resource: Dépôt Muster, fichier docs/epics/muster-synchronisation.md
@@ -34,6 +31,9 @@ sources:
 - id: node
   resource: Dépôt Muster, fichier packages/sync/src/node.ts
   title: packages/sync/src/node.ts
+- id: storage
+  resource: Dépôt Muster, fichier packages/web/src/data/offline-storage.ts
+  title: packages/web/src/data/offline-storage.ts
 ---
 
 # Frontière d’accès et limites de sécurité
@@ -44,7 +44,7 @@ Le wrapper Pages et l’adaptateur Node contrôlent l’origine publique configu
 
 Les contrats vérifient les champs autorisés, les références, les dates, les types, les tailles et les identifiants. Les textes transférés refusent notamment les chevrons et les caractères de contrôle. Les requêtes d’écriture exigent du JSON non compressé et bornent le corps avant son parsing.[^core][^write]
 
-Le contrôle des cycles côté navigateur réduit les appels du client officiel. Un autre client ou un autre appareil peut effectuer davantage de requêtes. Les limites locales ne constituent donc ni une autorisation supplémentaire ni une protection globale contre les abus.[^epic]
+Le [quota standard](cycle.md#mode-standard) limite les départs par compte et profil de navigateur. Le build sans quota ignore ce compteur local. Dans les deux modes, la passerelle applique les mêmes contrôles d’accès. D’autres profils, appareils ou clients peuvent émettre leurs propres requêtes. Le quota local ne protège pas le service contre les abus.[^storage][^handler]
 
 Le cadrage impose un bucket privé par environnement, des identifiants de stockage limités, et l’absence de jetons, secrets ou contenus personnels dans les journaux. Un administrateur de stockage peut lire les objets. Une compromission de la PWA ou de la passerelle peut également exposer les données accessibles. La déconnexion locale ne révoque pas immédiatement un jeton déjà émis.[^epic]
 
@@ -58,3 +58,4 @@ Pour le déploiement et les vérifications d’isolation, voir [Déploiement de 
 [^core]: `packages/core/src/utils/sync.ts`
 [^pwa]: `packages/web/vite.config.ts`
 [^node]: `packages/sync/src/node.ts`
+[^storage]: `packages/web/src/data/offline-storage.ts`

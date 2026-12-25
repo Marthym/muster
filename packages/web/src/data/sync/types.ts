@@ -54,8 +54,8 @@ export type RosterSyncRecord = SyncTransferRecord & {
 export type RosterTransferSettlement = SyncTransferSettlement | { kind: 'operation_reused' };
 export type SyncAvailability = {
   transferGeneration: number;
-  remaining: number;
-  nextAllowedAt: number;
+  remaining: number | null;
+  nextAllowedAt: number | null;
 };
 export type RosterSyncProgress = {
   cursor: string | null;

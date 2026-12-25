@@ -3,6 +3,7 @@ import { renderHook, render, screen, waitFor, act } from '@testing-library/react
 import { useState } from 'react';
 import type { depot } from '@depot/core';
 import { FactionsProvider, useFactionsContext } from './context';
+import { factionsReducer, initialFactionsState } from './reducer';
 
 const mockOfflineStorage = vi.hoisted(() => ({
   getFactionIndex: vi.fn(),
@@ -191,23 +192,49 @@ describe('FactionsProvider', () => {
     vi.restoreAllMocks();
   });
 
+  it('keeps an identical faction index and applies changes', () => {
+    const unversioned = mockFactionIndex.map(({ dataVersion, ...entry }) => entry);
+    for (const factionIndex of [mockFactionIndex, unversioned]) {
+      const state = { ...initialFactionsState, loading: true, factionIndex };
+      const load = (payload: depot.Index[]) =>
+        factionsReducer(state, { type: 'LOAD_INDEX_SUCCESS', payload });
+      const same = load(structuredClone(factionIndex));
+      expect(same.factionIndex).toBe(factionIndex);
+      expect(same.loading).toBe(false);
+      for (const changed of [
+        [...factionIndex].reverse(),
+        factionIndex.map((entry) => ({ ...entry, name: 'Updated' })),
+        factionIndex.map((entry) => ({ ...entry, dataVersion: 'new-version' }))
+      ]) {
+        expect(load(changed).factionIndex).toEqual(changed);
+      }
+    }
+  });
+
   it('falls back to IndexedDB when the network request fails', async () => {
-    mockOfflineStorage.getFactionIndex.mockResolvedValue(mockFactionIndex);
-    (global.fetch as any).mockRejectedValueOnce(new Error('network down'));
-
-    render(
-      <FactionsProvider>
-        <TestComponent />
-      </FactionsProvider>
-    );
-
-    await waitFor(() => {
-      expect(screen.getByTestId('faction-count')).toHaveTextContent('2');
-    });
+    const cached = structuredClone(mockFactionIndex).reverse();
+    mockOfflineStorage.getFactionIndex.mockResolvedValue(cached);
+    const { result } = renderHook(() => useFactionsContext(), { wrapper: FactionsProvider });
+    await waitFor(() => expect(result.current.factionIndex).toEqual(mockFactionIndex));
+    const initialIndex = result.current.factionIndex;
+    mockOfflineStorage.setFactionIndex.mockClear();
+    (global.fetch as Mock).mockRejectedValueOnce(new Error('network down'));
+    await act(() => result.current.checkForDataUpdates());
+    expect(result.current.factionIndex).toBe(initialIndex);
 
     expect(mockOfflineStorage.getFactionIndex).toHaveBeenCalled();
     expect(global.fetch).toHaveBeenCalledWith('/data/index.json', expect.anything());
     expect(mockOfflineStorage.setFactionIndex).not.toHaveBeenCalled();
+  });
+
+  it('applies changed entries from IndexedDB when the network request fails', async () => {
+    const { result } = renderHook(() => useFactionsContext(), { wrapper: FactionsProvider });
+    await waitFor(() => expect(result.current.factionIndex).toEqual(mockFactionIndex));
+    const cached = mockFactionIndex.map((entry) => ({ ...entry, name: 'Updated' }));
+    mockOfflineStorage.getFactionIndex.mockResolvedValue(cached);
+    (global.fetch as Mock).mockRejectedValueOnce(new Error('network down'));
+    await act(() => result.current.checkForDataUpdates());
+    expect(result.current.factionIndex).toEqual(cached);
   });
 
   it('falls back to network when IndexedDB is empty', async () => {

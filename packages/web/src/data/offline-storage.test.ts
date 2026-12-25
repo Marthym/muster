@@ -52,7 +52,8 @@ const mockObjectStore = {
   delete: vi.fn(),
   clear: vi.fn(),
   openCursor: vi.fn(),
-  getAll: vi.fn()
+  getAll: vi.fn(),
+  getAllKeys: vi.fn()
 };
 
 const mockRequest = {
@@ -433,29 +434,38 @@ describe('OfflineStorage', () => {
 
   describe('getAllCachedFactions', () => {
     it('should return list of cached factions', async () => {
-      mockObjectStore.getAll
-        .mockImplementationOnce(() => {
-          const request = { ...mockRequest };
-          setTimeout(() => {
-            request.result = [mockManifest];
-            if (request.onsuccess) request.onsuccess();
-          }, 0);
-          return request;
-        })
-        .mockImplementationOnce(() => {
-          const request = { ...mockRequest };
-          setTimeout(() => {
-            request.result = mockFaction.datasheets;
-            if (request.onsuccess) request.onsuccess();
-          }, 0);
-          return request;
-        });
+      const request = (result: unknown) => {
+        const read = { ...mockRequest, result };
+        queueMicrotask(() => read.onsuccess());
+        return read;
+      };
+      const [captain] = mockManifest.datasheets;
+      const manifests = [
+        { ...mockManifest, datasheets: [captain, captain, { ...captain, id: 'missing' }] },
+        { ...mockManifest, ...mockFactionIndex[1], datasheets: [{ ...captain, id: 'other' }] }
+      ];
+      const keys = ['captain', 'foreign'];
+      mockObjectStore.getAll.mockImplementation(() => request(manifests));
+      mockObjectStore.getAllKeys.mockImplementation(() => request(keys));
 
       const result = await offlineStorage.getAllCachedFactions();
 
+      expect(mockObjectStore.getAllKeys).toHaveBeenCalledOnce();
+      expect(mockObjectStore.getAll).toHaveBeenCalledOnce();
+      expect(mockDatabase.transaction).toHaveBeenCalledOnce();
+      expect(mockDatabase.transaction).toHaveBeenCalledWith(
+        ['factionManifests', 'datasheets'],
+        'readonly'
+      );
       expect(result).toEqual([
-        { id: 'SM', slug: 'space-marines', name: 'Space Marines', cachedDatasheets: 1 }
+        { id: 'SM', slug: 'space-marines', name: 'Space Marines', cachedDatasheets: 1 },
+        { id: 'CSM', slug: 'chaos-space-marines', name: 'Chaos Space Marines', cachedDatasheets: 0 }
       ]);
+
+      keys.push('other');
+      expect((await offlineStorage.getAllCachedFactions())[1].cachedDatasheets).toBe(1);
+      keys.shift();
+      expect((await offlineStorage.getAllCachedFactions())[0].cachedDatasheets).toBe(0);
     });
   });
 
@@ -1060,12 +1070,15 @@ describe('manual backup commit boundary', () => {
   let local: any;
   let rows: any[];
   let bookmarks: depot.Bookmark[];
+  const now = Date.parse('2026-12-25T12:00:00Z');
+  let counter: { day: string; count: number; last: number } | undefined;
   beforeEach(async () => {
     vi.resetModules();
     storage = (await import('./offline-storage')).offlineStorage;
     writes = [];
     record = undefined;
     transferGeneration = 0;
+    counter = undefined;
     rows = [];
     bookmarks = [];
     local = JSON.parse(body).roster;
@@ -1086,6 +1099,11 @@ describe('manual backup commit boundary', () => {
         get: (key: string) => {
           const request: any = {};
           queueMicrotask(() => {
+            if (store === 'syncCycles' && key === scope.accountId) {
+              request.result = counter;
+              request.onsuccess();
+              return;
+            }
             request.result =
               store === 'personalState'
                 ? { ...scope, transitionId: null }
@@ -1133,6 +1151,65 @@ describe('manual backup commit boundary', () => {
       }
     } as any;
   });
+  afterEach(() => vi.unstubAllEnvs());
+
+  async function commit<T>(pending: Promise<T>) {
+    await vi.waitFor(() => expect(tx.oncomplete).toBeTypeOf('function'));
+    tx.oncomplete();
+    return pending;
+  }
+
+  it.each(['cycle', 'direct transfer'])(
+    'admits a %s without consuming an exhausted quota',
+    async (kind) => {
+      vi.stubEnv('VITE_SYNC_UNLIMITED', 'true');
+      counter = { day: '2026-12-25', count: 5, last: now };
+      transferGeneration = 3;
+      const available = await commit(storage.getSyncAvailability(scope, now));
+      expect(available).toMatchObject({ remaining: null, nextAllowedAt: null, transferGeneration });
+      tx.oncomplete = null;
+      if (kind === 'cycle') {
+        const cycle = await commit(
+          storage.beginRosterSyncCycle(scope, now, new AbortController().signal)
+        );
+        expect(cycle.transferGeneration).toBe(transferGeneration);
+        storage.finishRosterSyncCycle(cycle);
+      } else {
+        const attempt = await commit(storage.prepareRosterTransfer('r', body, scope, now));
+        expect(attempt.operationId).toBe(operationId);
+        expect(writes.map(({ store }) => store)).toEqual(['rosterSync']);
+      }
+      expect(writes.filter(({ store }) => store === 'syncCycles')).toHaveLength(0);
+    }
+  );
+
+  it.each([undefined, 'false', '1'])(
+    'enforces both standard limits with VITE_SYNC_UNLIMITED=%s',
+    async (value) => {
+      vi.stubEnv('VITE_SYNC_UNLIMITED', value);
+      const signal = new AbortController().signal;
+      counter = { day: '2026-12-25', count: 5, last: now - 1_200_000 };
+      await expect(storage.beginRosterSyncCycle(scope, now, signal)).rejects.toMatchObject({
+        code: 'limit'
+      });
+      counter = { ...counter, count: 4, last: now - 1_199_999 };
+      await expect(storage.prepareRosterTransfer('r', body, scope, now)).rejects.toMatchObject({
+        code: 'limit'
+      });
+      expect(writes).toHaveLength(0);
+      tx.oncomplete = null;
+      const cycle = await commit(storage.beginRosterSyncCycle(scope, now + 1, signal));
+      expect(writes).toEqual([
+        {
+          store: 'syncCycles',
+          key: scope.accountId,
+          value: { day: counter.day, count: 5, last: now + 1 }
+        }
+      ]);
+      storage.finishRosterSyncCycle(cycle);
+    }
+  );
+
   it('adopts the remote revision for an existing bookmark without replacing its local name', async () => {
     const bookmark: depot.Bookmark = {
       id: 'faction:space-marines',
