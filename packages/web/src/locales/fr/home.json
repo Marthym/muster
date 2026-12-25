@@ -4,8 +4,8 @@
   "bookmarkCount_other": "{{count, number}} favoris",
   "documentTitle": "Muster - Compagnon Warhammer 40,000 hors ligne",
   "hero": {
-    "title": "Muster, un fork de Depot",
-    "description": "Nouveau design inspiré du style Tactical Command<br/>Synchronisation des données sur plusieurs appareils<br/><repo>Dépôt GitHub de Muster</repo>"
+    "title": "Reprenez votre liste là où vous en étiez",
+    "description": "Vous passez sur une autre application en pleine création de liste ? À votre retour, si le catalogue n’a pas changé, Muster conserve le nom saisi, la faction et le détachement choisis. Vos recherches et vos filtres restent aussi en place quand vous consultez les fiches d’une faction.<br/><br/>Dans les paramètres, le compteur de fiches disponibles hors ligne se met à jour à votre retour, même si vous avez téléchargé ou supprimé des fiches dans un autre onglet.<br/><br/>Muster n’envoie plus de rapports de plantage à Sentry. La page « Confidentialité » explique ce qui reste sur votre appareil et ce que Muster envoie au serveur si vous activez la synchronisation.<br/><br/>Les indicateurs de chargement sont désormais centrés. La page « À propos » présente l’origine de Muster et son lien avec Depot. Vous y trouverez aussi l’identifiant et la date de la version installée.<br/><br/><repo>Dépôt GitHub de Muster</repo>"
   },
   "recentRosters": "Listes récentes",
   "collections": "Mes collections",
