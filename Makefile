@@ -1,6 +1,7 @@
 .PHONY: build publish
 
 AUTH_PROVIDER ?=
+VITE_PUBLIC_ORIGIN ?= https://muster.ght1pc9kc.fr
 VITE_SYNC_UNLIMITED ?= true
 VITE_KEYCLOAK_URL ?= https://auth-muster.ght1pc9kc.fr
 VITE_KEYCLOAK_REALM ?= muster
@@ -19,6 +20,7 @@ endif
 build:
 	pnpm refresh-data
 	docker build -f packages/web/Dockerfile \
+		--build-arg VITE_PUBLIC_ORIGIN="$(VITE_PUBLIC_ORIGIN)" \
 		--build-arg VITE_APP_COMMIT="$$(git rev-parse HEAD)" \
 		--build-arg VITE_APP_COMMIT_DATE="$$(git log -1 --format=%cs HEAD)" \
 		--build-arg VITE_SYNC_AUTH_PROVIDER="$(AUTH_PROVIDER)" \

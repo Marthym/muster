@@ -12,7 +12,6 @@ export interface UseRosterUnitSelectionResult {
   totalSelectedPoints: number;
   addToSelection: (datasheet: depot.Datasheet, modelCost: depot.ModelCost) => void;
   removeLatestUnit: (datasheet: depot.Datasheet, modelCost: depot.ModelCost) => void;
-  getUnitCount: (datasheet: depot.Datasheet, modelCost: depot.ModelCost) => number;
   clearSelection: () => void;
 }
 
@@ -48,18 +47,6 @@ export const useRosterUnitSelection = (): UseRosterUnitSelectionResult => {
     });
   }, []);
 
-  const getUnitCount = useCallback(
-    (datasheet: depot.Datasheet, modelCost: depot.ModelCost) => {
-      return selectedUnits.filter(
-        (unit) =>
-          unit.datasheet.id === datasheet.id &&
-          unit.modelCost.cost === modelCost.cost &&
-          unit.modelCost.description === modelCost.description
-      ).length;
-    },
-    [selectedUnits]
-  );
-
   const clearSelection = useCallback(() => {
     setSelectedUnits([]);
   }, []);
@@ -69,7 +56,6 @@ export const useRosterUnitSelection = (): UseRosterUnitSelectionResult => {
     totalSelectedPoints,
     addToSelection,
     removeLatestUnit,
-    getUnitCount,
     clearSelection
   };
 };

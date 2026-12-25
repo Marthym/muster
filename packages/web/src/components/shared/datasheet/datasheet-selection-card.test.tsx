@@ -6,8 +6,7 @@ import { createMockDatasheet } from '@/test/mock-data';
 describe('DatasheetSelectionCard', () => {
   const baseProps = {
     datasheet: createMockDatasheet(),
-    onAdd: vi.fn(),
-    getUnitCount: vi.fn().mockReturnValue(0)
+    onAdd: vi.fn()
   };
 
   it('renders faction keywords as tags', () => {

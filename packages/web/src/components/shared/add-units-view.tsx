@@ -56,7 +56,6 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
     totalSelectedPoints,
     addToSelection,
     removeLatestUnit,
-    getUnitCount,
     clearSelection
   } = useRosterUnitSelection();
 
@@ -146,11 +145,7 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
               filters={datasheetFilters}
               resultsClassName={hasSelections ? 'pb-28 md:pb-24' : undefined}
               renderDatasheet={(datasheet) => (
-                <DatasheetSelectionCard
-                  datasheet={datasheet}
-                  onAdd={addToSelection}
-                  getUnitCount={getUnitCount}
-                />
+                <DatasheetSelectionCard datasheet={datasheet} onAdd={addToSelection} />
               )}
             />
           )}

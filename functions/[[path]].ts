@@ -1,5 +1,3 @@
-const CANONICAL_ORIGIN = 'https://godepot.dev';
-const HERO_IMAGE_URL = `${CANONICAL_ORIGIN}/maskable-icon-512x512.png`;
 const HERO_IMAGE_ALT = 'muster app icon';
 
 // Minimal Pages-runtime types; HTMLRewriter is a runtime global on Cloudflare Pages.
@@ -64,17 +62,18 @@ export const onRequest = async ({ request, env }: PagesContext): Promise<Respons
   }
 
   const { title, description, url: canonicalUrl } = metadata;
+  const heroImageUrl = `${url.origin}/maskable-icon-512x512.png`;
   const metaContent: Record<string, string> = {
     description,
     'og:title': title,
     'og:description': description,
     'og:url': canonicalUrl,
-    'og:image': HERO_IMAGE_URL,
-    'og:image:secure_url': HERO_IMAGE_URL,
+    'og:image': heroImageUrl,
+    'og:image:secure_url': heroImageUrl,
     'og:image:alt': HERO_IMAGE_ALT,
     'twitter:title': title,
     'twitter:description': description,
-    'twitter:image': HERO_IMAGE_URL,
+    'twitter:image': heroImageUrl,
     'twitter:image:alt': HERO_IMAGE_ALT
   };
 
@@ -142,7 +141,7 @@ const buildMetadata = async (
     return null;
   }
 
-  const canonicalUrl = `${CANONICAL_ORIGIN}${requestUrl.pathname}${requestUrl.search}`;
+  const canonicalUrl = `${requestUrl.origin}${requestUrl.pathname}${requestUrl.search}`;
 
   if (match.type === 'faction') {
     const datasheetTotal = manifest.datasheetCount ?? manifest.datasheets?.length ?? 0;

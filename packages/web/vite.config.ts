@@ -10,6 +10,7 @@ declare const self: { location: URL };
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
+  const publicOrigin = env.VITE_PUBLIC_ORIGIN ? new URL(env.VITE_PUBLIC_ORIGIN).origin : '';
   const commit = env.VITE_APP_COMMIT || env.CF_PAGES_COMMIT_SHA || env.GITHUB_SHA;
   let hash = commit?.slice(0, 7);
   let date = env.VITE_APP_COMMIT_DATE;
@@ -28,6 +29,11 @@ export default defineConfig(({ mode }) => {
 
   const plugins = [
     react(),
+    {
+      name: 'public-origin',
+      // Vite treats a canonical href of "/" as a directory during asset resolution.
+      transformIndexHtml: (html: string) => html.replaceAll('%PUBLIC_ORIGIN%', publicOrigin)
+    },
     VitePWA({
       registerType: 'autoUpdate',
       workbox: {

@@ -10,14 +10,9 @@ import { getSupplementStyles } from '@/utils/supplement-styles';
 interface DatasheetSelectionCardProps {
   datasheet: depot.Datasheet;
   onAdd: (datasheet: depot.Datasheet, modelCost: depot.ModelCost) => void;
-  getUnitCount: (datasheet: depot.Datasheet, modelCost: depot.ModelCost) => number;
 }
 
-export const DatasheetSelectionCard: FC<DatasheetSelectionCardProps> = ({
-  datasheet,
-  onAdd,
-  getUnitCount
-}) => {
+export const DatasheetSelectionCard: FC<DatasheetSelectionCardProps> = ({ datasheet, onAdd }) => {
   const availableModelCosts = modelCostsForOrdinal(datasheet.modelCosts);
 
   const [selectedCostLine, setSelectedCostLine] = useState<string | null>(
