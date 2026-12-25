@@ -18,6 +18,8 @@ endif
 build:
 	pnpm refresh-data
 	docker build -f packages/web/Dockerfile \
+		--build-arg VITE_APP_COMMIT="$$(git rev-parse HEAD)" \
+		--build-arg VITE_APP_COMMIT_DATE="$$(git log -1 --format=%cs HEAD)" \
 		--build-arg VITE_SYNC_AUTH_PROVIDER="$(AUTH_PROVIDER)" \
 		$(AUTH_BUILD_ARGS) \
 		-t ghcr.io/marthym/muster-web .

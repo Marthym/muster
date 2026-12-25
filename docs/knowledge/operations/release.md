@@ -47,7 +47,7 @@ Muster affiche le hash court du commit et la date à laquelle il a été enregis
 
 À la compilation, Vite retient la première valeur renseignée parmi `VITE_APP_COMMIT`, `CF_PAGES_COMMIT_SHA` et `GITHUB_SHA`. Si les trois variables sont vides, Vite utilise `HEAD`. Il interroge Git pour obtenir le hash ou la date qui manque.[^vite]
 
-Avec `make build`, Docker exclut le répertoire `.git` et le Makefile ne transmet ni le hash ni la date. Muster affiche alors simplement `Muster`.[^make][^ignore][^docker][^version][^display]
+Avec `make build`, le Makefile lit le hash complet de `HEAD` et la date du commit sur la machine hôte, car Docker exclut le répertoire `.git`. Il transmet ces valeurs à la construction de l’image web via `VITE_APP_COMMIT` et `VITE_APP_COMMIT_DATE`. Vite conserve les sept premiers caractères du hash.[^make][^ignore][^docker][^vite]
 
 Pour afficher les deux valeurs lors d’une construction directe de l’image web, passer à Docker les arguments `VITE_APP_COMMIT` pour le hash et `VITE_APP_COMMIT_DATE` pour la date au format `AAAA-MM-JJ`.[^vite][^docker]
 

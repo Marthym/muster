@@ -2,6 +2,7 @@
 
 ## 2026-12-25
 
+- Mise à jour de la [procédure de livraison](operations/release.md#identifier-le-build-web) pour documenter le hash et la date du commit transmis à Docker par `make build`.
 - Mise à jour de la [procédure de livraison](operations/release.md) pour la construction et la publication des images Docker avec Make. Précisions sur [l’identification du build web](operations/release.md#identifier-le-build-web).
 - Mise à jour de la fiche [Vérifications et tests](operations/testing.md) pour les contrôles locaux.
 
