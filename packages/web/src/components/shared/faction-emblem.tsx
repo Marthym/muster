@@ -33,7 +33,13 @@ function EmblemImage({ url }: { url: string }) {
 
   return (
     <>
-      <img hidden alt="" src={url} onLoad={() => setLoaded(true)} onError={() => setLoaded(false)} />
+      <img
+        hidden
+        alt=""
+        src={url}
+        onLoad={() => setLoaded(true)}
+        onError={() => setLoaded(false)}
+      />
       {loaded ? (
         <span className="faction-emblem">
           <span className="faction-emblem-mask" style={{ maskImage: `url("${url}")` }} />
@@ -52,7 +58,11 @@ export function FactionEmblem({ factionId, className }: { factionId: string; cla
 
   return (
     <span aria-hidden="true" className={className}>
-      {url ? <EmblemImage key={url} url={url} /> : <Shield aria-hidden="true" className="size-full" />}
+      {url ? (
+        <EmblemImage key={url} url={url} />
+      ) : (
+        <Shield aria-hidden="true" className="size-full" />
+      )}
     </span>
   );
 }

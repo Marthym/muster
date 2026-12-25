@@ -51,13 +51,8 @@ const AddUnitsView: FC<AddUnitsViewProps> = ({
     progress: datasheetProgress
   } = useFactionDatasheets(factionSlug, factionData?.datasheets);
 
-  const {
-    selectedUnits,
-    totalSelectedPoints,
-    addToSelection,
-    removeLatestUnit,
-    clearSelection
-  } = useRosterUnitSelection();
+  const { selectedUnits, totalSelectedPoints, addToSelection, removeLatestUnit, clearSelection } =
+    useRosterUnitSelection();
 
   const [isSummaryOpen, setIsSummaryOpen] = useState(false);
 
