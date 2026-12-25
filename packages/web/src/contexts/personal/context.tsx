@@ -71,7 +71,7 @@ export function PersonalProvider({ children }: { children: ReactNode }) {
     void initializePersonalSession().catch(() => {});
   };
   useEffect(initialize, []);
-  if (!session.scope && session.status !== 'error') return <Loader />;
+  if (!session.scope && session.status !== 'error') return <Loader className="fixed inset-0 m-auto" />;
   return (
     <>
       {session.status === 'error' && (
