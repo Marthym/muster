@@ -2,6 +2,7 @@
 
 interface ImportMetaEnv {
   readonly VITE_SYNC_AUTH_PROVIDER?: string;
+  readonly VITE_SYNC_UNLIMITED?: string;
   readonly VITE_GOOGLE_CLIENT_ID?: string;
   readonly VITE_KEYCLOAK_URL?: string;
   readonly VITE_KEYCLOAK_REALM?: string;

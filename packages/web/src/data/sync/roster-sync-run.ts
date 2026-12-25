@@ -239,7 +239,7 @@ export async function runRosterSyncCycle(
           ? await executableIds(scope, combined)
           : ([[], []] as [string[], string[]]);
       startIds = qualifiedIds(ids);
-      if (!available.remaining || Date.now() < available.nextAllowedAt) return 'limit';
+      if (available.remaining === 0 || Date.now() < (available.nextAllowedAt ?? 0)) return 'limit';
       if (!navigator.onLine) return 'offline';
       const cycle = await offlineStorage.beginRosterSyncCycle(scope, Date.now(), combined);
       started = true;

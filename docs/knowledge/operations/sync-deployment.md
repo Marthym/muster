@@ -2,13 +2,10 @@
 type: Runbook
 title: Déploiement et validation de la synchronisation
 description: Topologies SaaS et sur site, conditions S3 et preuves requises avant ouverture.
-status: stable
-verified:
-- by: human:marthym
-  at: '2026-12-24T11:10:11Z'
+status: draft
 generated:
   by: agent:codex
-  at: '2026-12-24T11:05:21Z'
+  at: '2026-12-25T16:04:30Z'
 sources:
 - id: epic
   resource: Dépôt Muster, fichier docs/epics/muster-synchronisation.md
@@ -43,6 +40,15 @@ sources:
 - id: contract
   resource: Dépôt Muster, fichier packages/sync/src/s3.contract.test.ts
   title: packages/sync/src/s3.contract.test.ts
+- id: make
+  resource: Dépôt Muster, fichier Makefile
+  title: Makefile
+- id: env
+  resource: Dépôt Muster, fichier packages/web/src/vite-env.d.ts
+  title: packages/web/src/vite-env.d.ts
+- id: engine
+  resource: Dépôt Muster, fichier packages/web/src/data/sync/roster-sync-engine.ts
+  title: packages/web/src/data/sync/roster-sync-engine.ts
 ---
 
 # Déploiement et validation de la synchronisation
@@ -59,6 +65,21 @@ Les deux topologies utilisent `@depot/sync`. Sur site, `packages/sync/Dockerfile
 Pour mettre à jour les données de jeu sur site, suivre la [procédure de régénération du catalogue avec Docker](regenerate-data.md#sur-site-avec-docker).
 
 Configurer le fournisseur d’identité de façon cohérente au build web et côté serveur. Utiliser une origine publique exacte, une terminaison HTTPS et un bucket privé. Pour R2, configurer la région `auto`. Les secrets S3 restent hors du build web.[^compose][^epic]
+
+## Choisir la fréquence de synchronisation
+
+Avec `make build`, la valeur par défaut de `VITE_SYNC_UNLIMITED` est `true` et active le [mode sans quota](../sync/cycle.md#mode-sans-quota). Pour choisir le [mode standard](../sync/cycle.md#mode-standard), lancer `make build VITE_SYNC_UNLIMITED=false`.[^make]
+
+Avec Vite ou Docker en direct, seule la chaîne `true` active le mode sans quota. Une variable absente ou toute autre valeur sélectionne le mode standard. Pour activer le mode sans quota, lancer l’une de ces commandes depuis la racine du dépôt avec les paramètres d’identité du site.[^env][^webimage]
+
+```sh
+VITE_SYNC_UNLIMITED=true pnpm --filter @depot/web build
+docker build -f packages/web/Dockerfile --build-arg VITE_SYNC_UNLIMITED=true -t muster-web:unlimited-check .
+```
+
+Make transmet l’option à l’image web uniquement et rafraîchit les données de jeu. Le build Docker direct réutilise les CSV complets en cache. Pour changer de mode, reconstruire et redéployer la PWA. La configuration de la passerelle reste identique.[^make][^webimage]
+
+Le nombre de requêtes HTTP et d’opérations de stockage peut augmenter, notamment lors de retours fréquents au premier plan. Le délai glissant de 20 secondes regroupe les modifications locales. Surveiller le volume et les coûts après activation.[^engine][^epic]
 
 ## Vérifier le contrat réel S3
 
@@ -92,3 +113,6 @@ Voir [Sécurité et limites](../sync/security.md) et [Développement local](deve
 [^contract]: `packages/sync/src/s3.contract.test.ts`
 [^google-validation]: `docs/superpowers/plans/2026-11-10-muster-sync-t03.md`
 [^local-validation]: `docs/superpowers/plans/2026-11-13-muster-sync-t04-validation.md`
+[^make]: `Makefile`
+[^env]: `packages/web/src/vite-env.d.ts`
+[^engine]: `packages/web/src/data/sync/roster-sync-engine.ts`

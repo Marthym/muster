@@ -2,13 +2,10 @@
 type: Component
 title: Session personnelle
 description: Périmètre des données personnelles et coordination des changements de compte entre onglets.
-status: stable
-verified:
-- by: human:marthym
-  at: '2026-12-24T10:51:29Z'
+status: draft
 generated:
   by: agent:codex
-  at: '2026-12-22T14:28:29Z'
+  at: '2026-12-25T15:58:33Z'
 sources:
 - id: session
   resource: Dépôt Muster, fichier packages/web/src/data/personal-session.ts
@@ -31,6 +28,9 @@ sources:
 - id: auth-keycloak
   resource: Dépôt Muster, fichier packages/web/src/auth/keycloak.ts
   title: packages/web/src/auth/keycloak.ts
+- id: engine
+  resource: Dépôt Muster, fichier packages/web/src/data/sync/roster-sync-engine.ts
+  title: packages/web/src/data/sync/roster-sync-engine.ts
 ---
 
 # Session personnelle
@@ -49,6 +49,8 @@ La désactivation conserve le rattachement, les documents et leurs opérations e
 
 La déconnexion suspend les nouvelles mutations, attend les sauvegardes engagées et peut tenter les envois autorisés durant une fenêtre de cinq secondes. Elle retire ensuite le compte et purge atomiquement son suivi de synchronisation, y compris les opérations, conflits, inventaires et preuves de rapprochement. Les compteurs de fréquence et les documents restent présents, les documents redevenant anonymes. Une prochaine activation ouvre un nouveau rapprochement. Une écriture déjà acceptée par le serveur peut néanmoins aboutir.[^session][^storage][^epic]
 
+Les compteurs de fréquence sont propres au compte et au profil de navigateur. En [mode sans quota](cycle.md#mode-sans-quota), la PWA conserve les anciens compteurs sans les incrémenter. Un retour au mode standard réapplique les règles du jour UTC et de l’intervalle minimal à ces valeurs. Le moteur annule toute attente locale lors d’un changement de périmètre personnel.[^storage][^engine]
+
 [^session]: `packages/web/src/data/personal-session.ts`
 [^storage]: `packages/web/src/data/offline-storage.ts`
 [^routes]: `packages/web/src/routes.tsx`
@@ -56,3 +58,4 @@ La déconnexion suspend les nouvelles mutations, attend les sauvegardes engagée
 [^epic]: `docs/epics/muster-synchronisation.md`
 [^auth-google]: `packages/web/src/auth/google.ts`
 [^auth-keycloak]: `packages/web/src/auth/keycloak.ts`
+[^engine]: `packages/web/src/data/sync/roster-sync-engine.ts`

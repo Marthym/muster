@@ -1627,6 +1627,8 @@ class OfflineStorage {
     nowMs: number
   ): SyncAvailability {
     if (!Number.isFinite(nowMs)) throw new SyncTransferError('storage');
+    if (import.meta.env.VITE_SYNC_UNLIMITED === 'true')
+      return { transferGeneration, remaining: null, nextAllowedAt: null };
     const today = new Date(nowMs).toISOString().slice(0, 10);
     const count = cycle && today <= cycle.day ? cycle.count : 0;
     const remaining = Math.max(0, 5 - count);
@@ -1779,6 +1781,25 @@ class OfflineStorage {
     );
   }
 
+  private consumeCycle(
+    store: IDBObjectStore,
+    accountId: string,
+    available: SyncAvailability,
+    nowMs: number
+  ) {
+    if (available.remaining === null) return;
+    if (!available.remaining || nowMs < (available.nextAllowedAt ?? 0))
+      throw new SyncTransferError('limit');
+    store.put(
+      {
+        day: new Date(nowMs).toISOString().slice(0, 10),
+        count: 6 - available.remaining,
+        last: nowMs
+      },
+      accountId
+    );
+  }
+
   async beginRosterSyncCycle(
     expected: PersonalScope,
     nowMs: number,
@@ -1794,16 +1815,7 @@ class OfflineStorage {
           generation,
           nowMs
         );
-        if (!available.remaining || nowMs < available.nextAllowedAt)
-          throw new SyncTransferError('limit');
-        store.put(
-          {
-            day: new Date(nowMs).toISOString().slice(0, 10),
-            count: 6 - available.remaining,
-            last: nowMs
-          },
-          expected.accountId!
-        );
+        this.consumeCycle(store, expected.accountId!, available, nowMs);
         return Object.freeze({
           kind: 'read' as const,
           scope: Object.freeze({ ...expected }),
@@ -1889,13 +1901,7 @@ class OfflineStorage {
           throw new SyncTransferError('stale_base');
         if (!authorization) {
           const available = this.availability(cycle, generation, nowMs);
-          if (!available.remaining || nowMs < available.nextAllowedAt)
-            throw new SyncTransferError('limit');
-          const today = new Date(nowMs).toISOString().slice(0, 10);
-          cycles.put(
-            { day: today, count: 6 - available.remaining, last: nowMs },
-            expected.accountId!
-          );
+          this.consumeCycle(cycles, expected.accountId!, available, nowMs);
         }
         backups.put(
           {
