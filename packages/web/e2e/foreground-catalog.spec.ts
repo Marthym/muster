@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { selectFactionAndDetachment } from './utils';
 
 const factionUrl = '/faction/imperial-agents';
@@ -41,14 +41,29 @@ async function showPage(input?: HTMLElement | SVGElement) {
   return input?.isConnected && !removed;
 }
 
-async function foreground(page: Page, field: string, offline = false) {
+async function foreground(page: Page, field: Locator, offline = false) {
   const index = offline
     ? page.waitForEvent('requestfailed', (request) => request.url().endsWith(indexUrl))
     : page.waitForResponse((response) => response.url().endsWith(indexUrl) && response.ok());
 
-  const [preserved] = await Promise.all([page.getByTestId(field).evaluate(showPage), index]);
+  const [preserved] = await Promise.all([field.evaluate(showPage), index]);
   expect(preserved).toBe(true);
 }
+
+test('keeps the empty roster link mounted during foreground sync', async ({ page }) => {
+  await page.goto('/');
+  await expect(page).toHaveURL('/');
+  const link = page.getByRole('link', { name: 'Manage rosters' });
+  await expect(link).toBeVisible();
+  const sessionPath = '/src/data/personal-session.ts';
+  await page.evaluate(async (path) => {
+    const { notifySyncState } = await import(path);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') notifySyncState();
+    });
+  }, sessionPath);
+  await foreground(page, link);
+});
 
 test('preserves faction search and filters on foreground', async ({ page }) => {
   await page.goto(factionUrl);
@@ -60,7 +75,7 @@ test('preserves faction search and filters on foreground', async ({ page }) => {
   await role.click();
   await expect(role).toHaveAttribute('aria-selected', 'true');
 
-  await foreground(page, 'datasheet-search');
+  await foreground(page, search);
   await expect(search).toHaveValue('Assassin');
   await expect(role).toHaveAttribute('aria-selected', 'true');
 });
@@ -69,14 +84,15 @@ test('preserves roster draft on foreground', async ({ page }) => {
   await page.goto('/rosters');
   await expect(page).toHaveURL('/rosters');
   await page.getByRole('button', { name: 'Create new roster' }).click();
-  await page.getByTestId('roster-name-input').fill('Copier-coller');
+  const name = page.getByTestId('roster-name-input');
+  await name.fill('Copier-coller');
   await selectFactionAndDetachment(page);
   await expect(page.getByTestId('submit-button')).toBeEnabled();
   const faction = await page.getByTestId('faction-field-select').inputValue();
   const detachment = await page.getByTestId('detachment-field-select').inputValue();
 
-  await foreground(page, 'roster-name-input');
-  await expect(page.getByTestId('roster-name-input')).toHaveValue('Copier-coller');
+  await foreground(page, name);
+  await expect(name).toHaveValue('Copier-coller');
   await expect(page.getByTestId('faction-field-select')).toHaveValue(faction);
   await expect(page.getByTestId('detachment-field-select')).toHaveValue(detachment);
   await expect(page.getByTestId('submit-button')).toBeEnabled();
@@ -112,7 +128,7 @@ test('preserves the search on foreground with a cached index and no network', as
   await search.fill('Assassin');
   await expect(page.locator('a[href*="/datasheet/"]')).toHaveCount(4);
   await context.setOffline(true);
-  await foreground(page, 'datasheet-search', true);
+  await foreground(page, search, true);
   await expect(search).toHaveValue('Assassin');
   await expect(page.locator('a[href*="/datasheet/"]')).toHaveCount(4);
 });

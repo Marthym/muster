@@ -42,8 +42,8 @@ export const useCollections = (): {
     [refreshSilently, scope]
   );
 
-  const collections = data && scope && samePersonalScope(data.scope, scope) ? data.collections : [];
-  return { collections, loading, error, refresh };
+  const current = data && scope && samePersonalScope(data.scope, scope) ? data : undefined;
+  return { collections: current?.collections ?? [], loading: loading && !current, error, refresh };
 };
 
 export default useCollections;

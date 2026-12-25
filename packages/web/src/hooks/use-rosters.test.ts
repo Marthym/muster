@@ -95,6 +95,22 @@ describe('useRosters', () => {
     expect(mockOfflineStorage.getAllRosters).toHaveBeenCalledTimes(calls);
     mockOfflineStorage.getRosterConflicts.mockResolvedValue([]);
   });
+  it('keeps the empty library visible while the catalog or sync refreshes the rosters', async () => {
+    mockOfflineStorage.getAllRosters.mockResolvedValue([]);
+    const { result, rerender } = renderHook(() => useRosters());
+    await waitFor(() => expect(result.current.loading).toBe(false));
+
+    const pending = Promise.withResolvers<depot.Roster[]>();
+    mockOfflineStorage.getAllRosters.mockReturnValue(pending.promise);
+    mockCatalog.getFactionManifest = vi.fn().mockResolvedValue(null);
+    rerender();
+    expect(result.current.loading).toBe(false);
+    act(() => notifySyncState());
+    expect(result.current.loading).toBe(false);
+
+    pending.resolve([mockRoster]);
+    await waitFor(() => expect(result.current.rosters).toHaveLength(1));
+  });
   it('reports conflict storage errors instead of a successful empty result', async () => {
     mockOfflineStorage.getAllRosters.mockResolvedValue([]);
     mockOfflineStorage.getRosterConflicts.mockRejectedValueOnce(Error('Conflict read failed'));

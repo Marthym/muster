@@ -98,7 +98,7 @@ function useRosters(): UseRosters {
   return {
     rosters: data?.rosters ?? [],
     conflicts: data && data.scope === scope ? data.conflicts : [],
-    loading,
+    loading: loading && (!data || data.scope !== scope),
     error,
     deleteRoster,
     duplicateRoster,
